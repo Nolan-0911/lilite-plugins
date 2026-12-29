@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>流萤小姐的轻哩插件源</title>
+<style>
+:root{--bg:#f2f3f7;--card:#fff;--text:#17181c;--sub:#7b7e87;--line:#e8e9ef;--accent:#e6436d;--accent2:#fbebf0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1013;--card:#1c1d22;--text:#f3f4f6;--sub:#9a9da6;--line:#2b2d35;--accent:#ff6b91;--accent2:#351c27}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 48px}header{margin-bottom:18px}h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}.lead{color:var(--sub);margin:0}
+.source{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}.source-title{font-weight:700;margin-bottom:10px}
+.source-row{display:flex;gap:8px;align-items:center;background:var(--accent2);border-radius:12px;padding:10px 12px}
+.source-row code{flex:1;min-width:0;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text)}
+button{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}button:active{opacity:.75}
+.grid{display:grid;gap:12px;margin-top:16px}@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}h2{font-size:18px;margin:0 0 4px}.meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--sub);font-size:12px}.ver{color:var(--accent);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent);margin-top:7px;flex:none}.card p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.65;flex:1}
+.link-row{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px}.link-row code{flex:1;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sub);overflow-wrap:anywhere}
+.actions{display:flex;gap:8px}.btn{flex:1;text-align:center;text-decoration:none;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{color:var(--sub);font-size:12.5px;margin:10px 0 0}.note b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>流萤小姐的轻哩插件源</h1><p class="lead">轻哩 LiLite 自用插件源 · 5 个插件</p></header>
+<section class="source">
+  <div class="source-title">添加源地址</div>
+  <div class="source-row"><code id="src">https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins.json</code><button class="copy" data-copy="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins.json">复制源地址</button></div>
+  <p class="note">在轻哩「设置 › 插件」里添加源；以后插件升级后直接在这里检查更新即可。也可以复制下方单个插件的直链，用「从网址安装」。</p>
+</section>
+<div class="grid"><article class="card">
+  <div class="card-head"><div><h2>评论图保存</h2><div class="meta"><span class="ver">v4.24</span><span>流萤小姐</span><span>10.7 KB</span></div></div><span class="dot"></span></div>
+  <p>评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿</p>
+  <div class="link-row"><code>comment-images.js</code><button class="copy" data-copy="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/comment-images.js">复制直链</button></div>
+  <div class="actions"><a class="btn primary" href="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/comment-images.js" download="comment-images.js">下载插件</a><a class="btn" href="https://raw.githubusercontent.com/1686565568/lilite-plugins/main/plugins/comment-images.js" target="_blank" rel="noopener">备用地址</a></div>
+</article><article class="card">
+  <div class="card-head"><div><h2>屏蔽纯文字评论</h2><div class="meta"><span class="ver">v1.3</span><span>流萤小姐</span><span>1.9 KB</span></div></div><span class="dot"></span></div>
+  <p>播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论</p>
+  <div class="link-row"><code>hide-text-comments.js</code><button class="copy" data-copy="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/hide-text-comments.js">复制直链</button></div>
+  <div class="actions"><a class="btn primary" href="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/hide-text-comments.js" download="hide-text-comments.js">下载插件</a><a class="btn" href="https://raw.githubusercontent.com/1686565568/lilite-plugins/main/plugins/hide-text-comments.js" target="_blank" rel="noopener">备用地址</a></div>
+</article><article class="card">
+  <div class="card-head"><div><h2>批量导入主题</h2><div class="meta"><span class="ver">v4.16</span><span>流萤小姐</span><span>38.7 KB</span></div></div><span class="dot"></span></div>
+  <p>批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏</p>
+  <div class="link-row"><code>theme-import.js</code><button class="copy" data-copy="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/theme-import.js">复制直链</button></div>
+  <div class="actions"><a class="btn primary" href="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/theme-import.js" download="theme-import.js">下载插件</a><a class="btn" href="https://raw.githubusercontent.com/1686565568/lilite-plugins/main/plugins/theme-import.js" target="_blank" rel="noopener">备用地址</a></div>
+</article><article class="card">
+  <div class="card-head"><div><h2>复制音视频地址</h2><div class="meta"><span class="ver">v3.9</span><span>流萤小姐</span><span>6.7 KB</span></div></div><span class="dot"></span></div>
+  <p>一键复制当前播放的视频流和音频流地址（带标题和 BV 号）；播放器按钮（竖屏/小窗/全屏）和视频长按菜单都能点</p>
+  <div class="link-row"><code>copy-media-urls.js</code><button class="copy" data-copy="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/copy-media-urls.js">复制直链</button></div>
+  <div class="actions"><a class="btn primary" href="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/copy-media-urls.js" download="copy-media-urls.js">下载插件</a><a class="btn" href="https://raw.githubusercontent.com/1686565568/lilite-plugins/main/plugins/copy-media-urls.js" target="_blank" rel="noopener">备用地址</a></div>
+</article><article class="card">
+  <div class="card-head"><div><h2>画质解锁</h2><div class="meta"><span class="ver">v1.5</span><span>Bili.Copilot 移植</span><span>100.6 KB</span></div></div><span class="dot"></span></div>
+  <p>移植自 Bili.Copilot：顶部双源额度可视化、画质解锁后联动 SDR 转 HDR 与补帧插帧（高画质依旧允许插帧）</p>
+  <div class="link-row"><code>quality-unlock.js</code><button class="copy" data-copy="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/quality-unlock.js">复制直链</button></div>
+  <div class="actions"><a class="btn primary" href="https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main/plugins/quality-unlock.js" download="quality-unlock.js">下载插件</a><a class="btn" href="https://raw.githubusercontent.com/1686565568/lilite-plugins/main/plugins/quality-unlock.js" target="_blank" rel="noopener">备用地址</a></div>
+</article></div>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-copy');var done=function(){var old=b.textContent;b.textContent='已复制';setTimeout(function(){b.textContent=old},1200)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done).catch(function(){})}else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)}})})
+</script>
+</body>
+</html>

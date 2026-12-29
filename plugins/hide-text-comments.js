@@ -1,0 +1,63 @@
+// ==LiLite==
+// @name        屏蔽纯文字评论
+// @version     1.3
+// @description 播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论
+// @icon        text.bubble pink
+// ==/LiLite==
+
+const s = lilite.settings({
+  on: { title: '屏蔽纯文字评论', default: false, description: '打开后评论区只显示带图片的评论（置顶的纯文字评论也一并隐藏）' },
+})
+
+const hasPics = c => {
+  const pics = c && c.pictures
+  // 旧版 App 没有 pictures 字段，直接放行，避免把整个评论区清空
+  if (!Array.isArray(pics)) return true
+  return pics.length > 0
+}
+
+// 等「更多」面板收起来再弹提示，否则会被吞掉
+let noticeMsg = ''
+let noticeTimer = null
+let noticeSince = 0
+
+function scheduleFlush(ms) {
+  if (noticeTimer) clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(flushNotice, ms)
+}
+
+function showNotice(msg) {
+  noticeMsg = msg
+  noticeSince = Date.now()
+  scheduleFlush(650)
+}
+
+async function flushNotice() {
+  noticeTimer = null
+  if (!noticeMsg) return
+  const elapsed = Date.now() - noticeSince
+  if (elapsed < 600) { scheduleFlush(600 - elapsed); return }
+  let page = null
+  try {
+    if (lilite.app && typeof lilite.app.page === 'function') page = await lilite.app.page()
+  } catch (e) {}
+  if (page && page.sheet && elapsed < 3000) {
+    scheduleFlush(250)
+    return
+  }
+  const msg = noticeMsg
+  noticeMsg = ''
+  try { lilite.toast(msg) } catch (e) {}
+}
+
+// 播放页「更多」面板的「工具」格里的开关
+lilite.player.button('屏蔽纯文字评论', () => {
+  s.on = !s.on
+  showNotice(s.on ? '已开启屏蔽纯文字评论，评论区只显示带图评论' : '已关闭屏蔽纯文字评论')
+}, { symbol: 'eye.slash' })
+
+// 用 map 返回 false 隐藏，绕开 comments.filter 在部分版本里隐藏纯文字评论后遗留长按菜单的问题
+lilite.comments.map(c => {
+  if (!s.on) return
+  if (!hasPics(c)) return false
+})
