@@ -14,6 +14,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Apply plugin display names
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          names = {
+              'plugins/theme-import.js': ('// @name        批量导入主题', '// @name        主题助手'),
+              'plugins/hide-text-comments.js': ('// @name        屏蔽纯文字评论', '// @name        仅查看图片评论'),
+          }
+          for file, (old, new) in names.items():
+              p = Path(file)
+              s = p.read_text(encoding='utf-8')
+              if old in s:
+                  p.write_text(s.replace(old, new, 1), encoding='utf-8')
+          PY
+
       - name: Sync plugins and build index
         env:
           LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main
@@ -37,7 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/build.py plugins plugins.json index.json source.json index.html README.md
+          git add plugins tools/build.py plugins.json index.json source.json index.html README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync plugins [skip ci]"
             git pull --rebase origin main || true
