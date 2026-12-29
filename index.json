@@ -28,7 +28,7 @@
     "slug": "hide-text-comments",
     "name": "仅查看图片评论",
     "title": "仅查看图片评论",
-    "version": "1.3",
+    "version": "1.4",
     "description": "播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论",
     "author": "诺兰Nolan",
     "icon": "text.bubble pink",
@@ -42,9 +42,9 @@
     "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
     "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
     "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-    "sha256": "c38a5718435578444e3a552bd31e514708138911be3a191db9da76fdfd93798c",
+    "sha256": "8da83be7c40dd74170d6cd8103eef6b6748eaecbe06ef91cf561f0eca5daa85e",
     "size": 1973,
-    "updatedAt": "2026-12-29T23:13:45Z",
+    "updatedAt": "2026-12-29T23:14:27Z",
     "order": 1
   },
   {
@@ -52,7 +52,7 @@
     "slug": "theme-import",
     "name": "主题助手",
     "title": "主题助手",
-    "version": "4.16",
+    "version": "4.17",
     "description": "批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏",
     "author": "诺兰Nolan",
     "icon": "paintpalette.fill pink",
@@ -66,9 +66,9 @@
     "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js",
     "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/theme-import.js",
     "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/theme-import.js",
-    "sha256": "9a4c69daff498428c333582081ba7c9e2abf459b47d8e2283081625c514efec7",
+    "sha256": "6d28ffe99b5e8f19a0d68f81832fab1809d2cf4ce7da1c9e76255e137af571da",
     "size": 39599,
-    "updatedAt": "2026-12-29T23:13:45Z",
+    "updatedAt": "2026-12-29T23:14:27Z",
     "order": 2
   }
 ]
