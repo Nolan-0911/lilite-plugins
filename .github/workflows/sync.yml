@@ -19,6 +19,9 @@ jobs:
           LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main
         run: |
           sed -i "s/^OWNER = .*/OWNER = 'Nolan-0911'/" tools/build.py
+          sed -i "s/^SOURCE_TITLE = .*/SOURCE_TITLE = '诺兰的轻哩插件源'/" tools/build.py
+          sed -i "s/^SOURCE_DESC = .*/SOURCE_DESC = '轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新'/" tools/build.py
+          sed -i "s/流萤小姐/诺兰Nolan/g" tools/build.py
           python3 - <<'PY'
           import json, pathlib
           root = pathlib.Path('.')
@@ -28,13 +31,13 @@ jobs:
           (root / 'sources.json').write_text(json.dumps(src, ensure_ascii=False, indent=2), encoding='utf-8')
           PY
           python3 tools/build.py
-          git checkout -- sources.json tools/build.py
+          git checkout -- sources.json
 
       - name: Commit generated files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add plugins plugins.json index.json source.json index.html README.md
+          git add tools/build.py plugins plugins.json index.json source.json index.html README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync plugins [skip ci]"
             git pull --rebase origin main || true
