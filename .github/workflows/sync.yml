@@ -1,0 +1,45 @@
+name: Sync and publish plugins
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable GitHub Pages
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -s -o /tmp/pages.json -w "pages_create_http=%{http_code}\n" -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/${{ github.repository }}/pages \
+            -d '{"source":{"branch":"main","path":"/"}}' || true
+          cat /tmp/pages.json || true
+
+      - name: Sync plugins and build index
+        env:
+          LILITE_BASE_URL: https://1686565568.github.io/lilite-plugins
+        run: python3 tools/build.py
+
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugins plugins.json index.json source.json index.html README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync plugins [skip ci]"
+            git push
+          fi
