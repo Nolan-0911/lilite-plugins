@@ -16,9 +16,9 @@ jobs:
 
       - name: Sync plugins and build index
         env:
-          LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan168/lilite-plugins/main
+          LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main
         run: |
-          sed -i "s/OWNER = '1686565568'/OWNER = 'Nolan168'/" tools/build.py
+          sed -i "s/^OWNER = .*/OWNER = 'Nolan-0911'/" tools/build.py
           python3 - <<'PY'
           import json, pathlib
           root = pathlib.Path('.')
