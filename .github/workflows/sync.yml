@@ -17,7 +17,17 @@ jobs:
       - name: Sync plugins and build index
         env:
           LILITE_BASE_URL: https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main
-        run: python3 tools/build.py
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path('.')
+          src = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
+          for item in src:
+              item['source'] = (root / 'plugins' / f"{item['slug']}.js").resolve().as_uri()
+          (root / 'sources.json').write_text(json.dumps(src, ensure_ascii=False, indent=2), encoding='utf-8')
+          PY
+          python3 tools/build.py
+          git checkout -- sources.json
 
       - name: Commit generated files
         run: |
