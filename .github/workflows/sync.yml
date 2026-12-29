@@ -16,8 +16,9 @@ jobs:
 
       - name: Sync plugins and build index
         env:
-          LILITE_BASE_URL: https://raw.githubusercontent.com/1686565568/lilite-plugins/main
+          LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan168/lilite-plugins/main
         run: |
+          sed -i "s/OWNER = '1686565568'/OWNER = 'Nolan168'/" tools/build.py
           python3 - <<'PY'
           import json, pathlib
           root = pathlib.Path('.')
@@ -27,7 +28,7 @@ jobs:
           (root / 'sources.json').write_text(json.dumps(src, ensure_ascii=False, indent=2), encoding='utf-8')
           PY
           python3 tools/build.py
-          git checkout -- sources.json
+          git checkout -- sources.json tools/build.py
 
       - name: Commit generated files
         run: |
