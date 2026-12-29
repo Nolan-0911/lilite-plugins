@@ -5,7 +5,7 @@
   "title": "诺兰的轻哩插件源",
   "description": "轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新",
   "version": 1,
-  "updatedAt": "2026-12-29T22:37:13Z",
+  "updatedAt": "2026-12-29T23:13:45Z",
   "count": 3,
   "sourceUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json",
   "plugins": [
@@ -36,8 +36,8 @@
     {
       "id": "hide-text-comments",
       "slug": "hide-text-comments",
-      "name": "屏蔽纯文字评论",
-      "title": "屏蔽纯文字评论",
+      "name": "仅查看图片评论",
+      "title": "仅查看图片评论",
       "version": "1.3",
       "description": "播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论",
       "author": "诺兰Nolan",
@@ -52,16 +52,16 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "976a08036f1cac4d42bdb686224785cb121fae8807e3c5b24500a494b930c2f0",
+      "sha256": "c38a5718435578444e3a552bd31e514708138911be3a191db9da76fdfd93798c",
       "size": 1973,
-      "updatedAt": "2026-12-29T22:37:13Z",
+      "updatedAt": "2026-12-29T23:13:45Z",
       "order": 1
     },
     {
       "id": "theme-import",
       "slug": "theme-import",
-      "name": "批量导入主题",
-      "title": "批量导入主题",
+      "name": "主题助手",
+      "title": "主题助手",
       "version": "4.16",
       "description": "批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏",
       "author": "诺兰Nolan",
@@ -76,9 +76,9 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/theme-import.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/theme-import.js",
-      "sha256": "7498e2eb87e9df6ffd6f1fbd18b7d5dfde612471c22d33db32648f402a522af2",
-      "size": 39605,
-      "updatedAt": "2026-12-29T22:37:13Z",
+      "sha256": "9a4c69daff498428c333582081ba7c9e2abf459b47d8e2283081625c514efec7",
+      "size": 39599,
+      "updatedAt": "2026-12-29T23:13:45Z",
       "order": 2
     }
   ],
@@ -110,8 +110,8 @@
     {
       "id": "hide-text-comments",
       "slug": "hide-text-comments",
-      "name": "屏蔽纯文字评论",
-      "title": "屏蔽纯文字评论",
+      "name": "仅查看图片评论",
+      "title": "仅查看图片评论",
       "version": "1.3",
       "description": "播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论",
       "author": "诺兰Nolan",
@@ -126,16 +126,16 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "976a08036f1cac4d42bdb686224785cb121fae8807e3c5b24500a494b930c2f0",
+      "sha256": "c38a5718435578444e3a552bd31e514708138911be3a191db9da76fdfd93798c",
       "size": 1973,
-      "updatedAt": "2026-12-29T22:37:13Z",
+      "updatedAt": "2026-12-29T23:13:45Z",
       "order": 1
     },
     {
       "id": "theme-import",
       "slug": "theme-import",
-      "name": "批量导入主题",
-      "title": "批量导入主题",
+      "name": "主题助手",
+      "title": "主题助手",
       "version": "4.16",
       "description": "批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏",
       "author": "诺兰Nolan",
@@ -150,9 +150,9 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/theme-import.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/theme-import.js",
-      "sha256": "7498e2eb87e9df6ffd6f1fbd18b7d5dfde612471c22d33db32648f402a522af2",
-      "size": 39605,
-      "updatedAt": "2026-12-29T22:37:13Z",
+      "sha256": "9a4c69daff498428c333582081ba7c9e2abf459b47d8e2283081625c514efec7",
+      "size": 39599,
+      "updatedAt": "2026-12-29T23:13:45Z",
       "order": 2
     }
   ]
