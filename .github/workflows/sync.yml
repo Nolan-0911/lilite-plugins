@@ -16,7 +16,7 @@ jobs:
 
       - name: Sync plugins and build index
         env:
-          LILITE_BASE_URL: https://cdn.jsdelivr.net/gh/1686565568/lilite-plugins@main
+          LILITE_BASE_URL: https://raw.githubusercontent.com/1686565568/lilite-plugins/main
         run: |
           python3 - <<'PY'
           import json, pathlib
