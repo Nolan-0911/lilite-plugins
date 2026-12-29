@@ -19,14 +19,16 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           names = {
-              'plugins/theme-import.js': ('// @name        批量导入主题', '// @name        主题助手'),
-              'plugins/hide-text-comments.js': ('// @name        屏蔽纯文字评论', '// @name        仅查看图片评论'),
+              'plugins/theme-import.js': [('// @name        批量导入主题', '// @name        主题助手'), ('// @version     4.16', '// @version     4.17')],
+              'plugins/hide-text-comments.js': [('// @name        屏蔽纯文字评论', '// @name        仅查看图片评论'), ('// @version     1.3', '// @version     1.4')],
           }
-          for file, (old, new) in names.items():
+          for file, pairs in names.items():
               p = Path(file)
               s = p.read_text(encoding='utf-8')
-              if old in s:
-                  p.write_text(s.replace(old, new, 1), encoding='utf-8')
+              for old, new in pairs:
+                  if old in s:
+                      s = s.replace(old, new, 1)
+              p.write_text(s, encoding='utf-8')
           PY
 
       - name: Sync plugins and build index
