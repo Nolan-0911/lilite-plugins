@@ -1,0 +1,23 @@
+name: Diag
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run and capture log
+        run: |
+          set +e
+          python3 tools/build.py > build.log 2>&1
+          echo "rc=$?" >> build.log
+          cat build.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f build.log
+          git add plugins plugins.json index.json source.json index.html README.md 2>/dev/null
+          git commit -m "chore: diagnostics [skip ci]" || true
+          git push || true
