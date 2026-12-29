@@ -4,15 +4,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OWNER = '1686565568'
+OWNER = 'Nolan-0911'
 REPO = 'lilite-plugins'
 BRANCH = 'main'
 BASE = os.environ.get('LILITE_BASE_URL', f'https://cdn.jsdelivr.net/gh/{OWNER}/{REPO}@{BRANCH}').rstrip('/')
 RAW_BASE = f'https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}'
 CDN_BASE = f'https://cdn.jsdelivr.net/gh/{OWNER}/{REPO}@{BRANCH}'
 PAGES_BASE = f'https://{OWNER}.github.io/{REPO}'
-SOURCE_TITLE = '流萤小姐的轻哩插件源'
-SOURCE_DESC = '轻哩 LiLite 自用插件合集，支持添加源检查更新'
+SOURCE_TITLE = '诺兰的轻哩插件源'
+SOURCE_DESC = '轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新'
 
 def fetch(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 lilite-plugin-sync'})
@@ -75,7 +75,7 @@ def main():
             'name': meta.get('name', slug), 'title': meta.get('name', slug),
             'version': meta.get('version', '1.0'),
             'description': meta.get('description', ''),
-            'author': meta.get('author', '流萤小姐'),
+            'author': meta.get('author', '诺兰Nolan'),
             'icon': meta.get('icon', 'puzzlepiece.extension'),
             'fileName': f'{slug}.js', 'filename': f'{slug}.js',
             'file': rel, 'path': rel,

@@ -1,6 +1,6 @@
-# 流萤小姐的轻哩插件源
+# 诺兰的轻哩插件源
 
-轻哩 LiLite 自用插件合集，支持添加源检查更新
+轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新
 
 **插件源地址**：`https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json`
 
