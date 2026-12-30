@@ -27,6 +27,7 @@ jobs:
               'plugins/theme-import.js': 'theme-import',
               'plugins/old-fans.js': 'old-fans',
               'plugins/save-video.js': 'save-video',
+              'plugins/stream-copy.js': 'stream-copy',
           }
           for rel, plugin_id in ids.items():
               p = root / rel
@@ -55,6 +56,15 @@ jobs:
               s = s.replace("{ title: '批量导入', action: () => { safeRun(pickFilesOneByOne()) },", "{ title: '导入主题包', action: () => { safeRun(pickFilesOneByOne()) },", 1)
               s = s.replace("{ header: '批量导入主题' },", "{ header: '主题助手' },", 1)
               s = s.replace("pageRef = lilite.page('批量导入主题', render, {", "pageRef = lilite.page('主题助手', render, {", 1)
+              p.write_text(s, encoding='utf-8')
+          p = root / 'plugins/comment-images.js'
+          s = p.read_text(encoding='utf-8')
+          marker = "\n// ---------- 接管 App 原生「保存原图 / 保存全部原图」的命名和相簿（只处理评论配图） ----------"
+          if marker in s:
+              s = s.replace('// @version     4.27', '// @version     4.28', 1)
+              start = s.index(marker)
+              end = s.index('\n})', start) + 3
+              s = s[:start] + s[end:]
               p.write_text(s, encoding='utf-8')
           src = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
           for item in src:
