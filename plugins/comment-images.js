@@ -1,6 +1,6 @@
 // ==LiLite==
-// @name        评论图保存
-// @version     4.25
+// @name        存评论图
+// @version     4.26
 // @description 评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿
 // @author      诺兰Nolan
 // @icon        photo.on.rectangle pink
