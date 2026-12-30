@@ -1,8 +1,8 @@
 // ==LiLite==
 // @name        成为老粉
 // @id          old-fans
-// @version     1.3
-// @description 一键参与老粉计划，投 3 枚硬币成为某个 UP 的原始粉丝/老粉
+// @version     1.4
+// @description 在 UP 主页右上角菜单一键参与老粉计划，投 3 枚硬币成为其原始粉丝/老粉
 // @author      诺兰Nolan
 // @icon        heart.fill pink
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
@@ -142,12 +142,10 @@ lilite.page('成为老粉', () => [
     onSubmit: handleInput,
   },
   {
-    text: '也可以在播放页「更多」或 UP 主页右上角菜单直接「成为老粉」。\n参与老粉计划会**投 3 枚硬币**，取关后身份失效、硬币不退。',
+    text: '在 UP 主页右上角菜单可以直接「成为老粉」。\n参与老粉计划会**投 3 枚硬币**，取关后身份失效、硬币不退。',
   },
-], { entry: 'mine', symbol: 'heart.fill', color: 'pink' })
+], { symbol: 'heart.fill', color: 'pink' })
 
-// 播放页「更多」面板（播放器按钮组，和其他本地插件放在一起）
-lilite.player.button('成为 UP 的老粉', video => startJoin(video?.owner?.mid, video?.owner?.name), { symbol: 'heart.fill' })
 
 // UP 主页右上角菜单
 lilite.menu.user('成为 TA 的老粉', user => startJoin(user?.mid, user?.name), { symbol: 'heart.fill' })
