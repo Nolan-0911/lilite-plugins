@@ -1,13 +1,35 @@
 // ==LiLite==
 // @name 保存视频
 // @description 在播放器「更多」里添加按钮，一键把当前视频保存为 MP4 到相册
-// @version     1.0.2
+// @version     1.0.3
 // @author 诺兰Nolan
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
 (() => {
   let busy = false
+  let notice = ''
+  let noticeTimer = null
+  let noticeOverlay = null
+
+  if (lilite.player && typeof lilite.player.overlay === 'function') {
+    noticeOverlay = lilite.player.overlay(() => notice ? [{ text: notice }] : [], { place: 'topRight' })
+  }
+
+  function showNotice(text, ms) {
+    notice = text
+    if (noticeOverlay) {
+      try { noticeOverlay.refresh() } catch (e) {}
+    }
+    if (noticeTimer) clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(() => {
+      notice = ''
+      noticeTimer = null
+      if (noticeOverlay) {
+        try { noticeOverlay.refresh() } catch (e) {}
+      }
+    }, ms || 3500)
+  }
 
   function friendlyError(err) {
     const raw = String((err && (err.message || err.error || err)) || '未知错误')
@@ -48,6 +70,7 @@
       return
     }
     busy = true
+    let savedOk = false
     saveButton.update({ active: true, badge: '准备中' })
     try {
       const page = state && state.page ? state.page : undefined
@@ -93,12 +116,22 @@
           onProgress,
         })
       }
-      await toastAfterSheet('已保存到相册')
+      savedOk = true
+      lilite.toast('已保存到相册')
+      showNotice('已保存到相册')
+      try { lilite.device.haptic('success') } catch (e) {}
     } catch (e) {
       await toastAfterSheet('保存失败：' + friendlyError(e))
     } finally {
       busy = false
-      saveButton.update({ active: false, badge: '' })
+      if (savedOk) {
+        saveButton.update({ active: false, badge: '已保存' })
+        setTimeout(() => {
+          if (!busy) saveButton.update({ badge: '' })
+        }, 3000)
+      } else {
+        saveButton.update({ active: false, badge: '' })
+      }
     }
   }, { symbol: 'square.and.arrow.down' })
 })()
