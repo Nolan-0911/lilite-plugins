@@ -1,7 +1,7 @@
 // ==LiLite==
 // @name        存评论图
 // @id          comment-images
-// @version     4.28
+// @version     4.29
 // @description 评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿
 // @author      诺兰Nolan
 // @icon        photo.on.rectangle pink
@@ -308,3 +308,30 @@ lilite.comments.map(c => {
   // 不返回 false，评论照常显示
 })
 
+// ---------- 接管 App 原生「保存原图 / 保存全部原图」的命名和相簿（只处理评论配图） ----------
+
+lilite.actions.on('saveImage', p => {
+  try {
+    if (!p) return
+    const items = Array.isArray(p.items) && p.items.length ? p.items : [p]
+    const rows = items.map((it, i) => {
+      const url = typeof it === 'string' ? it : (it?.url || it?.src || it?.img_src || '')
+      let meta = url ? picMeta.get(picKey(url)) : null
+      if (!meta && p?.url) meta = picMeta.get(picKey(p.url))
+      const rawIndex = typeof it === 'object' && it && typeof it.index === 'number' ? it.index : (i || (typeof p.index === 'number' ? p.index : 0))
+      return {
+        meta,
+        author: meta?.author || (typeof it === 'object' && it?.author) || p.author || '',
+        id: meta?.rpid || (typeof it === 'object' && it?.id != null ? String(it.id) : '') || (p.id != null ? String(p.id) : ''),
+        oid: meta?.oid || (typeof it === 'object' && it?.oid != null ? String(it.oid) : '') || '',
+        index: rawIndex + 1,
+      }
+    })
+    if (!rows.some(r => r.meta)) return
+    const album = String(prefs.album || '').trim() || DEFAULT_ALBUM
+    const names = rows.map(r => baseName(FIXED_TPL, r) || baseName(DEFAULT_TPL, r))
+    return { album, name: names.length === 1 ? names[0] : names }
+  } catch (e) {
+    return
+  }
+})
