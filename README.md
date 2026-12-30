@@ -9,6 +9,8 @@
 | 评论图保存 | 4.24 | 评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿 | [comment-images.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/comment-images.js) |
 | 仅查看图片评论 | 1.4 | 播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论 | [hide-text-comments.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js) |
 | 主题助手 | 4.17 | 批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏 | [theme-import.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js) |
+| 成为老粉 | 1.0 | 一键参与老粉计划，投 3 枚硬币成为某个 UP 的原始粉丝/老粉 | [old-fans.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js) |
+| 保存视频 | 1.0.0 | 在播放器「更多」里添加按钮，一键把当前视频保存为 MP4 到相册 | [save-video.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/save-video.js) |
 
 ## 更新方式
 
