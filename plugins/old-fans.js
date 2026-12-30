@@ -1,8 +1,10 @@
 // ==LiLite==
 // @name        成为老粉
-// @version     1.0
+// @version     1.1
 // @description 一键参与老粉计划，投 3 枚硬币成为某个 UP 的原始粉丝/老粉
+// @author      诺兰Nolan
 // @icon        heart.fill pink
+// @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
 async function upInfo(mid, fallbackName) {

@@ -1,8 +1,10 @@
 // ==LiLite==
 // @name        评论图保存
-// @version     4.24
+// @version     4.25
 // @description 评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿
+// @author      诺兰Nolan
 // @icon        photo.on.rectangle pink
+// @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
 const cleanUrl = u => {
