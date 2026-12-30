@@ -1,6 +1,7 @@
 // ==LiLite==
 // @name        成为老粉
-// @version     1.2
+// @id          old-fans
+// @version     1.3
 // @description 一键参与老粉计划，投 3 枚硬币成为某个 UP 的原始粉丝/老粉
 // @author      诺兰Nolan
 // @icon        heart.fill pink

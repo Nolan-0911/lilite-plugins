@@ -1,6 +1,7 @@
 // ==LiLite==
 // @name        只看图评
-// @version     1.7
+// @id          hide-text-comments
+// @version     1.8
 // @description 播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论
 // @author      诺兰Nolan
 // @icon        text.bubble pink

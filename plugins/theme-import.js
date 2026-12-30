@@ -1,6 +1,7 @@
 // ==LiLite==
 // @name        主题助手
-// @version     4.18
+// @id          theme-import
+// @version     4.19
 // @description 批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink

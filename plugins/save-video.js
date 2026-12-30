@@ -1,7 +1,8 @@
 // ==LiLite==
 // @name 保存视频
+// @id          save-video
 // @description 在播放器「更多」里添加按钮，一键把当前视频保存为 MP4 到相册
-// @version     1.0.5
+// @version     1.0.6
 // @author 诺兰Nolan
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
