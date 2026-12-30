@@ -22,6 +22,7 @@ jobs:
 
           # 历史改名保持幂等
           legacy = {
+              'plugins/comment-images.js': [('// @name        评论图保存', '// @name        存评论图')],
               'plugins/theme-import.js': [('// @name        批量导入主题', '// @name        主题助手'), ('// @version     4.16', '// @version     4.17')],
               'plugins/hide-text-comments.js': [('// @name        屏蔽纯文字评论', '// @name        仅查看图片评论'), ('// @version     1.3', '// @version     1.4')],
           }
@@ -35,7 +36,7 @@ jobs:
 
           source = 'https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json'
           updates = {
-              'plugins/comment-images.js': ('4.24', '4.25'),
+              'plugins/comment-images.js': ('4.25', '4.26'),
               'plugins/hide-text-comments.js': ('1.5', '1.6'),
               'plugins/theme-import.js': ('4.17', '4.18'),
               'plugins/old-fans.js': ('1.0', '1.1'),
