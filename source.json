@@ -5,7 +5,7 @@
   "title": "诺兰的轻哩插件源",
   "description": "轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新",
   "version": 1,
-  "updatedAt": "2026-12-30T15:30:05Z",
+  "updatedAt": "2026-12-30T15:33:54Z",
   "count": 5,
   "sourceUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json",
   "plugins": [
@@ -36,9 +36,9 @@
     {
       "id": "hide-text-comments",
       "slug": "hide-text-comments",
-      "name": "仅查看图片评论",
-      "title": "仅查看图片评论",
-      "version": "1.4",
+      "name": "只看图评",
+      "title": "只看图评",
+      "version": "1.5",
       "description": "播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论",
       "author": "诺兰Nolan",
       "icon": "text.bubble pink",
@@ -52,9 +52,9 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "8da83be7c40dd74170d6cd8103eef6b6748eaecbe06ef91cf561f0eca5daa85e",
-      "size": 1973,
-      "updatedAt": "2026-12-29T23:14:27Z",
+      "sha256": "d0c85453cb015fd4e83ffcda370d4ab0105057efdefd7b1cd74fe09640617c7f",
+      "size": 1965,
+      "updatedAt": "2026-12-30T15:33:54Z",
       "order": 1
     },
     {
@@ -158,9 +158,9 @@
     {
       "id": "hide-text-comments",
       "slug": "hide-text-comments",
-      "name": "仅查看图片评论",
-      "title": "仅查看图片评论",
-      "version": "1.4",
+      "name": "只看图评",
+      "title": "只看图评",
+      "version": "1.5",
       "description": "播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论",
       "author": "诺兰Nolan",
       "icon": "text.bubble pink",
@@ -174,9 +174,9 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "8da83be7c40dd74170d6cd8103eef6b6748eaecbe06ef91cf561f0eca5daa85e",
-      "size": 1973,
-      "updatedAt": "2026-12-29T23:14:27Z",
+      "sha256": "d0c85453cb015fd4e83ffcda370d4ab0105057efdefd7b1cd74fe09640617c7f",
+      "size": 1965,
+      "updatedAt": "2026-12-30T15:33:54Z",
       "order": 1
     },
     {
