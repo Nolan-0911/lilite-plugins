@@ -43,6 +43,19 @@ jobs:
               if '// @source' not in s:
                   s = s.replace('// ==/LiLite==', '// @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json\n// ==/LiLite==', 1)
               p.write_text(s, encoding='utf-8')
+          p = root / 'plugins/theme-import.js'
+          s = p.read_text(encoding='utf-8')
+          if "lilite.page('批量导入主题'" in s:
+              s = s.replace('// @version     4.19', '// @version     4.20', 1)
+              s = s.replace('// @description 批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏', '// @description 主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏', 1)
+              s = s.replace("            '批量导入'\n          )", "            '主题助手'\n          )", 1)
+              s = s.replace("lilite.sheet('批量导入', () => {", "lilite.sheet('主题助手', () => {", 1)
+              s = s.replace("{ header: '批量导入' },", "{ header: '主题助手' },", 1)
+              s = s.replace("blocks.push({ header: '批量导入', note:", "blocks.push({ header: '主题助手', note:", 1)
+              s = s.replace("{ title: '批量导入', action: () => { safeRun(pickFilesOneByOne()) },", "{ title: '导入主题包', action: () => { safeRun(pickFilesOneByOne()) },", 1)
+              s = s.replace("{ header: '批量导入主题' },", "{ header: '主题助手' },", 1)
+              s = s.replace("pageRef = lilite.page('批量导入主题', render, {", "pageRef = lilite.page('主题助手', render, {", 1)
+              p.write_text(s, encoding='utf-8')
           src = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
           for item in src:
               item['source'] = (root / 'plugins' / f"{item['slug']}.js").resolve().as_uri()
