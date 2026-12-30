@@ -5,7 +5,7 @@
   "title": "诺兰的轻哩插件源",
   "description": "轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新",
   "version": 1,
-  "updatedAt": "2026-12-30T16:06:49Z",
+  "updatedAt": "2026-12-30T16:13:37Z",
   "count": 5,
   "sourceUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json",
   "plugins": [
@@ -86,7 +86,7 @@
       "slug": "old-fans",
       "name": "成为老粉",
       "title": "成为老粉",
-      "version": "1.1",
+      "version": "1.2",
       "description": "一键参与老粉计划，投 3 枚硬币成为某个 UP 的原始粉丝/老粉",
       "author": "诺兰Nolan",
       "icon": "heart.fill pink",
@@ -100,9 +100,9 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/old-fans.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/old-fans.js",
-      "sha256": "a657efc9345fe3653c86c6a47dcf23813a6fd24e29e03f50ff1a37c7a36445a4",
-      "size": 5259,
-      "updatedAt": "2026-12-30T15:36:38Z",
+      "sha256": "5622081d13721f92a8fbe8513300284401ec0e60a388dcd32ae2fa332734e146",
+      "size": 5313,
+      "updatedAt": "2026-12-30T16:13:37Z",
       "order": 3
     },
     {
@@ -208,7 +208,7 @@
       "slug": "old-fans",
       "name": "成为老粉",
       "title": "成为老粉",
-      "version": "1.1",
+      "version": "1.2",
       "description": "一键参与老粉计划，投 3 枚硬币成为某个 UP 的原始粉丝/老粉",
       "author": "诺兰Nolan",
       "icon": "heart.fill pink",
@@ -222,9 +222,9 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/old-fans.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/old-fans.js",
-      "sha256": "a657efc9345fe3653c86c6a47dcf23813a6fd24e29e03f50ff1a37c7a36445a4",
-      "size": 5259,
-      "updatedAt": "2026-12-30T15:36:38Z",
+      "sha256": "5622081d13721f92a8fbe8513300284401ec0e60a388dcd32ae2fa332734e146",
+      "size": 5313,
+      "updatedAt": "2026-12-30T16:13:37Z",
       "order": 3
     },
     {
