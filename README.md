@@ -11,6 +11,7 @@
 | 主题助手 | 4.20 | 主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏 | [theme-import.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js) |
 | 成为老粉 | 1.4 | 在 UP 主页右上角菜单一键参与老粉计划，投 3 枚硬币成为其原始粉丝/老粉 | [old-fans.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js) |
 | 保存视频 | 1.0.6 | 在播放器「更多」里添加按钮，一键把当前视频保存为 MP4 到相册 | [save-video.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/save-video.js) |
+| 取流 | 3.13 | 一键复制当前播放的视频流和音频流地址（带标题和 BV 号） | [stream-copy.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js) |
 
 ## 更新方式
 

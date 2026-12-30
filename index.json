@@ -118,5 +118,29 @@
     "size": 3822,
     "updatedAt": "2026-12-30T17:12:53Z",
     "order": 4
+  },
+  {
+    "id": "stream-copy",
+    "slug": "stream-copy",
+    "name": "取流",
+    "title": "取流",
+    "version": "3.13",
+    "description": "一键复制当前播放的视频流和音频流地址（带标题和 BV 号）",
+    "author": "诺兰Nolan",
+    "icon": "link pink",
+    "fileName": "stream-copy.js",
+    "filename": "stream-copy.js",
+    "file": "plugins/stream-copy.js",
+    "path": "plugins/stream-copy.js",
+    "url": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js",
+    "downloadUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js",
+    "scriptUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js",
+    "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js",
+    "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/stream-copy.js",
+    "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/stream-copy.js",
+    "sha256": "d753a3dccce4a9aeea9f81457d623903ec5b0d98da808deb48facf6533df8985",
+    "size": 6630,
+    "updatedAt": "2026-12-30T17:33:22Z",
+    "order": 5
   }
 ]
