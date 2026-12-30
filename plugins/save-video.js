@@ -1,7 +1,7 @@
 // ==LiLite==
 // @name 保存视频
 // @description 在播放器「更多」里添加按钮，一键把当前视频保存为 MP4 到相册
-// @version     1.0.1
+// @version     1.0.2
 // @author 诺兰Nolan
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
@@ -42,7 +42,7 @@
     lilite.toast(text)
   }
 
-  const saveButton = lilite.player.button('保存视频到相册', async (video, state) => {
+  const saveButton = lilite.player.button('保存视频', async (video, state) => {
     if (busy) {
       await toastAfterSheet('正在保存中，请稍候…')
       return

@@ -1,6 +1,6 @@
 // ==LiLite==
 // @name        只看图评
-// @version     1.6
+// @version     1.7
 // @description 播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论
 // @author      诺兰Nolan
 // @icon        text.bubble pink
@@ -8,7 +8,7 @@
 // ==/LiLite==
 
 const s = lilite.settings({
-  on: { title: '屏蔽纯文字评论', default: false, description: '打开后评论区只显示带图片的评论（置顶的纯文字评论也一并隐藏）' },
+  on: { title: '只看图评', default: false, description: '打开后评论区只显示带图片的评论（置顶的纯文字评论也一并隐藏）' },
 })
 
 const hasPics = c => {
@@ -53,9 +53,9 @@ async function flushNotice() {
 }
 
 // 播放页「更多」面板的「工具」格里的开关
-lilite.player.button('屏蔽纯文字评论', () => {
+lilite.player.button('只看图评', () => {
   s.on = !s.on
-  showNotice(s.on ? '已开启屏蔽纯文字评论，评论区只显示带图评论' : '已关闭屏蔽纯文字评论')
+  showNotice(s.on ? '已开启只看图评，评论区只显示带图评论' : '已关闭只看图评')
 }, { symbol: 'eye.slash' })
 
 // 用 map 返回 false 隐藏，绕开 comments.filter 在部分版本里隐藏纯文字评论后遗留长按菜单的问题
