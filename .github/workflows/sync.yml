@@ -14,71 +14,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Apply plugin metadata
-        run: |
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-
-          # 历史改名保持幂等
-          legacy = {
-              'plugins/comment-images.js': [('// @name        评论图保存', '// @name        存评论图')],
-              'plugins/theme-import.js': [('// @name        批量导入主题', '// @name        主题助手'), ('// @version     4.16', '// @version     4.17')],
-              'plugins/hide-text-comments.js': [('// @name        屏蔽纯文字评论', '// @name        仅查看图片评论'), ('// @version     1.3', '// @version     1.4')],
-          }
-          for file, pairs in legacy.items():
-              p = Path(file)
-              s = p.read_text(encoding='utf-8')
-              for old, new in pairs:
-                  if old in s:
-                      s = s.replace(old, new, 1)
-              p.write_text(s, encoding='utf-8')
-
-          # 插件改名后同步按钮和提示里的旧名称
-          labels = {
-              'plugins/save-video.js': [('保存视频到相册', '保存视频')],
-              'plugins/hide-text-comments.js': [('屏蔽纯文字评论', '只看图评')],
-          }
-          for file, pairs in labels.items():
-              p = Path(file)
-              s = p.read_text(encoding='utf-8')
-              for old, new in pairs:
-                  s = s.replace(old, new)
-              p.write_text(s, encoding='utf-8')
-
-          source = 'https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json'
-          updates = {
-              'plugins/comment-images.js': ('4.25', '4.26'),
-              'plugins/hide-text-comments.js': ('1.6', '1.7'),
-              'plugins/theme-import.js': ('4.17', '4.18'),
-              'plugins/old-fans.js': ('1.0', '1.1'),
-              'plugins/save-video.js': ('1.0.1', '1.0.2'),
-          }
-          for file, (old_ver, new_ver) in updates.items():
-              p = Path(file)
-              s = p.read_text(encoding='utf-8')
-              if '// @author' not in s:
-                  if '// @icon' in s:
-                      s = s.replace('// @icon', '// @author      诺兰Nolan\n// @icon', 1)
-                  else:
-                      s = s.replace('// ==/LiLite==', '// @author      诺兰Nolan\n// ==/LiLite==', 1)
-              if '// @source' not in s:
-                  s = s.replace('// ==/LiLite==', f'// @source      {source}\n// ==/LiLite==', 1)
-              s = re.sub(r'//\s*@version\s+' + re.escape(old_ver) + r'(?=\s|$)', f'// @version     {new_ver}', s, count=1)
-              p.write_text(s, encoding='utf-8')
-          PY
-
-      - name: Sync plugins and build index
+      - name: Apply plugin metadata and build index
         env:
           LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main
         run: |
-          sed -i "s/^OWNER = .*/OWNER = 'Nolan-0911'/" tools/build.py
-          sed -i "s/^SOURCE_TITLE = .*/SOURCE_TITLE = '诺兰的轻哩插件源'/" tools/build.py
-          sed -i "s/^SOURCE_DESC = .*/SOURCE_DESC = '轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新'/" tools/build.py
-          sed -i "s/流萤小姐/诺兰Nolan/g" tools/build.py
           python3 - <<'PY'
-          import json, pathlib
+          import json, pathlib, re
           root = pathlib.Path('.')
+          ids = {
+              'plugins/comment-images.js': 'comment-images',
+              'plugins/hide-text-comments.js': 'hide-text-comments',
+              'plugins/theme-import.js': 'theme-import',
+              'plugins/old-fans.js': 'old-fans',
+              'plugins/save-video.js': 'save-video',
+          }
+          for rel, plugin_id in ids.items():
+              p = root / rel
+              s = p.read_text(encoding='utf-8')
+              if '// @id' not in s:
+                  s = re.sub(r'(//\s*@name[^\n]*\n)', r'\1' + f'// @id          {plugin_id}\n', s, count=1)
+                  def bump(m):
+                      parts = m.group(1).split('.')
+                      parts[-1] = str(int(parts[-1]) + 1)
+                      return '// @version     ' + '.'.join(parts)
+                  s = re.sub(r'//\s*@version\s+([0-9.]+)(?=\s|$)', bump, s, count=1)
+              if '// @author' not in s:
+                  s = s.replace('// ==/LiLite==', '// @author      诺兰Nolan\n// ==/LiLite==', 1)
+              if '// @source' not in s:
+                  s = s.replace('// ==/LiLite==', '// @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json\n// ==/LiLite==', 1)
+              p.write_text(s, encoding='utf-8')
           src = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
           for item in src:
               item['source'] = (root / 'plugins' / f"{item['slug']}.js").resolve().as_uri()
@@ -91,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add plugins tools/build.py plugins.json index.json source.json index.html README.md
+          git add plugins plugins.json index.json source.json index.html README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync plugins [skip ci]"
             git pull --rebase origin main || true
