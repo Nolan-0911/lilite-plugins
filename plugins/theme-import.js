@@ -1,8 +1,8 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.19
-// @description 批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏
+// @version     4.20
+// @description 主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
@@ -507,7 +507,7 @@ async function pickFilesOneByOne() {
         try {
           cont = await lilite.confirm(
             '本批已导入 ' + batchCount + ' 个（累计成功 ' + runStats.ok + ' 个、失败 ' + runStats.fail + ' 个）。继续下一批（最多 ' + BATCH_SIZE + ' 个）？',
-            '批量导入'
+            '主题助手'
           )
         } catch (e) {
           cont = false
@@ -721,7 +721,7 @@ async function importFromClipboard() {
 
 function openPasteSheet() {
   try {
-    lilite.sheet('批量导入', () => {
+    lilite.sheet('主题助手', () => {
       try {
         return [
           { text: '每行一个主题链接，也可以把整段主题文本或 JSON 直接粘贴进来，会逐个安装。' },
@@ -735,7 +735,7 @@ function openPasteSheet() {
         ]
       } catch (e) {
         return [
-          { header: '批量导入' },
+          { header: '主题助手' },
           { text: '面板出错：' + errText(e) },
         ]
       }
@@ -1096,7 +1096,7 @@ async function buildPage() {
     })
   }
 
-  blocks.push({ header: '批量导入', note: `每批最多 ${BATCH_SIZE} 个：系统选择器每次只能选 1 个（多选会把文件一次性塞进内存导致闪退），装完自动弹下一个，满 ${BATCH_SIZE} 个问是否继续；也可粘贴链接` })
+  blocks.push({ header: '主题助手', note: `每批最多 ${BATCH_SIZE} 个：系统选择器每次只能选 1 个（多选会把文件一次性塞进内存导致闪退），装完自动弹下一个，满 ${BATCH_SIZE} 个问是否继续；也可粘贴链接` })
   if (busy) {
     blocks.push({
       buttons: [
@@ -1106,7 +1106,7 @@ async function buildPage() {
   } else {
     blocks.push({
       buttons: [
-        { title: '批量导入', action: () => { safeRun(pickFilesOneByOne()) }, primary: true, symbol: 'folder.badge.plus' },
+        { title: '导入主题包', action: () => { safeRun(pickFilesOneByOne()) }, primary: true, symbol: 'folder.badge.plus' },
         { title: '粘贴导入', action: () => { openPasteSheet() }, symbol: 'link' },
         { title: '读剪贴板', action: () => { safeRun(importFromClipboard()) }, symbol: 'doc.on.clipboard' },
         { title: '导出全部', action: () => { safeRun(exportAllThemes()) }, symbol: 'square.and.arrow.up.on.square' },
@@ -1240,7 +1240,7 @@ async function render() {
   } catch (e) {
     try {
       return [
-        { header: '批量导入主题' },
+        { header: '主题助手' },
         { text: '页面加载出错：' + errText(e) },
       ]
     } catch (err) {
@@ -1256,7 +1256,7 @@ async function render() {
 }
 
 try {
-  pageRef = lilite.page('批量导入主题', render, {
+  pageRef = lilite.page('主题助手', render, {
     entry: ['settings', 'mine'],
     symbol: 'paintpalette.fill',
     color: 'pink',
