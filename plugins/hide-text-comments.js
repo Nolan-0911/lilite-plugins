@@ -1,6 +1,6 @@
 // ==LiLite==
-// @name        仅查看图片评论
-// @version     1.4
+// @name        只看图评
+// @version     1.5
 // @description 播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论
 // @icon        text.bubble pink
 // ==/LiLite==
