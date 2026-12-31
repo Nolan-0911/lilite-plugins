@@ -1,10 +1,13 @@
 // ==LiLite==
 // @name        成为老粉
 // @id          old-fans
-// @version     1.4
+// @version     1.5
+// @versionCode 15
 // @description 在 UP 主页右上角菜单一键参与老粉计划，投 3 枚硬币成为其原始粉丝/老粉
 // @author      诺兰Nolan
 // @icon        heart.fill pink
+// @permission  biliRead, biliWrite
+// @changelog   适配插件接口 2.0：补充权限与版本号
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

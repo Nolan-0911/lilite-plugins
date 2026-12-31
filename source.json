@@ -5,7 +5,7 @@
   "title": "诺兰的轻哩插件源",
   "description": "轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新",
   "version": 1,
-  "updatedAt": "2026-12-30T17:39:36Z",
+  "updatedAt": "2026-12-31T01:08:00Z",
   "count": 6,
   "sourceUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json",
   "plugins": [
@@ -14,7 +14,7 @@
       "slug": "comment-images",
       "name": "存评论图",
       "title": "存评论图",
-      "version": "4.29",
+      "version": "4.30",
       "description": "评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿",
       "author": "诺兰Nolan",
       "icon": "photo.on.rectangle pink",
@@ -28,17 +28,25 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/comment-images.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/comment-images.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/comment-images.js",
-      "sha256": "25b23a116104dd4bed19fe21b08d30fbbd58cf24a43de2377b3748e265ac3ac5",
-      "size": 11074,
-      "updatedAt": "2026-12-30T17:39:36Z",
-      "order": 0
+      "sha256": "f729eb0bb32e3593a599fa427ff42d3c471e52985d1b706ca7c2b91e671d3d05",
+      "size": 11213,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 0,
+      "versionCode": 430,
+      "permission": "comments, photos, clipboard, actions",
+      "permissions": [
+        "comments",
+        "photos",
+        "clipboard",
+        "actions"
+      ]
     },
     {
       "id": "hide-text-comments",
       "slug": "hide-text-comments",
       "name": "只看图评",
       "title": "只看图评",
-      "version": "1.8",
+      "version": "1.9",
       "description": "播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论",
       "author": "诺兰Nolan",
       "icon": "text.bubble pink",
@@ -52,17 +60,23 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "68cf51d08254741025fe5a095780e7274a97c928eb153a5383001976bbd49c82",
-      "size": 2086,
-      "updatedAt": "2026-12-30T17:12:53Z",
-      "order": 1
+      "sha256": "7e2a487f710a7f359d30404d5da5d45c9635439cfbe447de6116edbb3149c77a",
+      "size": 2204,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 1,
+      "versionCode": 19,
+      "permission": "comments, player",
+      "permissions": [
+        "comments",
+        "player"
+      ]
     },
     {
       "id": "theme-import",
       "slug": "theme-import",
       "name": "主题助手",
       "title": "主题助手",
-      "version": "4.20",
+      "version": "4.21",
       "description": "主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏",
       "author": "诺兰Nolan",
       "icon": "paintpalette.fill pink",
@@ -76,17 +90,26 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/theme-import.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/theme-import.js",
-      "sha256": "9f1d57a81cf639a38009072f9856fe985176c2a8f1089a6184866c77ffc633c8",
-      "size": 39723,
-      "updatedAt": "2026-12-30T17:26:59Z",
-      "order": 2
+      "sha256": "028513ce733b130db60738a1c1531f07ff13d28d755f6d28f734e2489ce81317",
+      "size": 39864,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 2,
+      "versionCode": 421,
+      "permission": "app, files, network, clipboard, device",
+      "permissions": [
+        "app",
+        "files",
+        "network",
+        "clipboard",
+        "device"
+      ]
     },
     {
       "id": "old-fans",
       "slug": "old-fans",
       "name": "成为老粉",
       "title": "成为老粉",
-      "version": "1.4",
+      "version": "1.5",
       "description": "在 UP 主页右上角菜单一键参与老粉计划，投 3 枚硬币成为其原始粉丝/老粉",
       "author": "诺兰Nolan",
       "icon": "heart.fill pink",
@@ -100,17 +123,23 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/old-fans.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/old-fans.js",
-      "sha256": "9d122ea2fb4b8db7e9983fd4c41338fed183f6ea5bc3c6bc0971e8e56df4dc4d",
-      "size": 5094,
-      "updatedAt": "2026-12-30T17:21:16Z",
-      "order": 3
+      "sha256": "5dc1c7ce8d554d8a5211399c71791275d4b16b9e8ed4baed53cd54082bb28694",
+      "size": 5215,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 3,
+      "versionCode": 15,
+      "permission": "biliRead, biliWrite",
+      "permissions": [
+        "biliRead",
+        "biliWrite"
+      ]
     },
     {
       "id": "save-video",
       "slug": "save-video",
       "name": "保存视频",
       "title": "保存视频",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "description": "在播放器「更多」里添加按钮，一键把当前视频保存为 MP4 到相册",
       "author": "诺兰Nolan",
       "icon": "puzzlepiece.extension",
@@ -124,17 +153,24 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/save-video.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/save-video.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/save-video.js",
-      "sha256": "8ec14721f7eac8f033f3c72318bdc87fb14112d6ee7146f6491f5383d8888b07",
-      "size": 3822,
-      "updatedAt": "2026-12-30T17:12:53Z",
-      "order": 4
+      "sha256": "1af36a870ab1e487892cfd3912bacafc383311179f4da9046f3c07e5a01d1184",
+      "size": 3948,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 4,
+      "versionCode": 107,
+      "permission": "player, network, photos",
+      "permissions": [
+        "player",
+        "network",
+        "photos"
+      ]
     },
     {
       "id": "stream-copy",
       "slug": "stream-copy",
       "name": "取流",
       "title": "取流",
-      "version": "3.13",
+      "version": "3.14",
       "description": "一键复制当前播放的视频流和音频流地址（带标题和 BV 号）",
       "author": "诺兰Nolan",
       "icon": "link pink",
@@ -148,10 +184,16 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/stream-copy.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/stream-copy.js",
-      "sha256": "d753a3dccce4a9aeea9f81457d623903ec5b0d98da808deb48facf6533df8985",
-      "size": 6630,
-      "updatedAt": "2026-12-30T17:33:22Z",
-      "order": 5
+      "sha256": "b301ed113bf8b016abb4f832fd9c9ebb6c562eaeaf0733cc871c374d21232129",
+      "size": 6750,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 5,
+      "versionCode": 314,
+      "permission": "player, clipboard",
+      "permissions": [
+        "player",
+        "clipboard"
+      ]
     }
   ],
   "items": [
@@ -160,7 +202,7 @@
       "slug": "comment-images",
       "name": "存评论图",
       "title": "存评论图",
-      "version": "4.29",
+      "version": "4.30",
       "description": "评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿",
       "author": "诺兰Nolan",
       "icon": "photo.on.rectangle pink",
@@ -174,17 +216,25 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/comment-images.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/comment-images.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/comment-images.js",
-      "sha256": "25b23a116104dd4bed19fe21b08d30fbbd58cf24a43de2377b3748e265ac3ac5",
-      "size": 11074,
-      "updatedAt": "2026-12-30T17:39:36Z",
-      "order": 0
+      "sha256": "f729eb0bb32e3593a599fa427ff42d3c471e52985d1b706ca7c2b91e671d3d05",
+      "size": 11213,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 0,
+      "versionCode": 430,
+      "permission": "comments, photos, clipboard, actions",
+      "permissions": [
+        "comments",
+        "photos",
+        "clipboard",
+        "actions"
+      ]
     },
     {
       "id": "hide-text-comments",
       "slug": "hide-text-comments",
       "name": "只看图评",
       "title": "只看图评",
-      "version": "1.8",
+      "version": "1.9",
       "description": "播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论",
       "author": "诺兰Nolan",
       "icon": "text.bubble pink",
@@ -198,17 +248,23 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "68cf51d08254741025fe5a095780e7274a97c928eb153a5383001976bbd49c82",
-      "size": 2086,
-      "updatedAt": "2026-12-30T17:12:53Z",
-      "order": 1
+      "sha256": "7e2a487f710a7f359d30404d5da5d45c9635439cfbe447de6116edbb3149c77a",
+      "size": 2204,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 1,
+      "versionCode": 19,
+      "permission": "comments, player",
+      "permissions": [
+        "comments",
+        "player"
+      ]
     },
     {
       "id": "theme-import",
       "slug": "theme-import",
       "name": "主题助手",
       "title": "主题助手",
-      "version": "4.20",
+      "version": "4.21",
       "description": "主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏",
       "author": "诺兰Nolan",
       "icon": "paintpalette.fill pink",
@@ -222,17 +278,26 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/theme-import.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/theme-import.js",
-      "sha256": "9f1d57a81cf639a38009072f9856fe985176c2a8f1089a6184866c77ffc633c8",
-      "size": 39723,
-      "updatedAt": "2026-12-30T17:26:59Z",
-      "order": 2
+      "sha256": "028513ce733b130db60738a1c1531f07ff13d28d755f6d28f734e2489ce81317",
+      "size": 39864,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 2,
+      "versionCode": 421,
+      "permission": "app, files, network, clipboard, device",
+      "permissions": [
+        "app",
+        "files",
+        "network",
+        "clipboard",
+        "device"
+      ]
     },
     {
       "id": "old-fans",
       "slug": "old-fans",
       "name": "成为老粉",
       "title": "成为老粉",
-      "version": "1.4",
+      "version": "1.5",
       "description": "在 UP 主页右上角菜单一键参与老粉计划，投 3 枚硬币成为其原始粉丝/老粉",
       "author": "诺兰Nolan",
       "icon": "heart.fill pink",
@@ -246,17 +311,23 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/old-fans.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/old-fans.js",
-      "sha256": "9d122ea2fb4b8db7e9983fd4c41338fed183f6ea5bc3c6bc0971e8e56df4dc4d",
-      "size": 5094,
-      "updatedAt": "2026-12-30T17:21:16Z",
-      "order": 3
+      "sha256": "5dc1c7ce8d554d8a5211399c71791275d4b16b9e8ed4baed53cd54082bb28694",
+      "size": 5215,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 3,
+      "versionCode": 15,
+      "permission": "biliRead, biliWrite",
+      "permissions": [
+        "biliRead",
+        "biliWrite"
+      ]
     },
     {
       "id": "save-video",
       "slug": "save-video",
       "name": "保存视频",
       "title": "保存视频",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "description": "在播放器「更多」里添加按钮，一键把当前视频保存为 MP4 到相册",
       "author": "诺兰Nolan",
       "icon": "puzzlepiece.extension",
@@ -270,17 +341,24 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/save-video.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/save-video.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/save-video.js",
-      "sha256": "8ec14721f7eac8f033f3c72318bdc87fb14112d6ee7146f6491f5383d8888b07",
-      "size": 3822,
-      "updatedAt": "2026-12-30T17:12:53Z",
-      "order": 4
+      "sha256": "1af36a870ab1e487892cfd3912bacafc383311179f4da9046f3c07e5a01d1184",
+      "size": 3948,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 4,
+      "versionCode": 107,
+      "permission": "player, network, photos",
+      "permissions": [
+        "player",
+        "network",
+        "photos"
+      ]
     },
     {
       "id": "stream-copy",
       "slug": "stream-copy",
       "name": "取流",
       "title": "取流",
-      "version": "3.13",
+      "version": "3.14",
       "description": "一键复制当前播放的视频流和音频流地址（带标题和 BV 号）",
       "author": "诺兰Nolan",
       "icon": "link pink",
@@ -294,10 +372,16 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/stream-copy.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/stream-copy.js",
-      "sha256": "d753a3dccce4a9aeea9f81457d623903ec5b0d98da808deb48facf6533df8985",
-      "size": 6630,
-      "updatedAt": "2026-12-30T17:33:22Z",
-      "order": 5
+      "sha256": "b301ed113bf8b016abb4f832fd9c9ebb6c562eaeaf0733cc871c374d21232129",
+      "size": 6750,
+      "updatedAt": "2026-12-31T01:08:00Z",
+      "order": 5,
+      "versionCode": 314,
+      "permission": "player, clipboard",
+      "permissions": [
+        "player",
+        "clipboard"
+      ]
     }
   ]
 }

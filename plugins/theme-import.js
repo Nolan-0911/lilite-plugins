@@ -1,10 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.20
+// @version     4.21
+// @versionCode 421
 // @description 主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
+// @permission  app, files, network, clipboard, device
+// @changelog   适配插件接口 2.0：补充权限与版本号
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

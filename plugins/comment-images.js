@@ -1,10 +1,13 @@
 // ==LiLite==
 // @name        存评论图
 // @id          comment-images
-// @version     4.29
+// @version     4.30
+// @versionCode 430
 // @description 评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿
 // @author      诺兰Nolan
 // @icon        photo.on.rectangle pink
+// @permission  comments, photos, clipboard, actions
+// @changelog   适配插件接口 2.0：补充权限与版本号
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

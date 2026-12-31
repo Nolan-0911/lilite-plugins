@@ -1,10 +1,13 @@
 // ==LiLite==
 // @name        取流
 // @id          stream-copy
-// @version     3.13
+// @version     3.14
+// @versionCode 314
 // @description 一键复制当前播放的视频流和音频流地址（带标题和 BV 号）
 // @author      诺兰Nolan
 // @icon        link pink
+// @permission  player, clipboard
+// @changelog   适配插件接口 2.0：补充权限与版本号
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

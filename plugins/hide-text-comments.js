@@ -1,10 +1,13 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.8
+// @version     1.9
+// @versionCode 19
 // @description 播放页「更多」工具格里一键开关：评论区的纯文字评论全部隐藏，只留带图评论
 // @author      诺兰Nolan
 // @icon        text.bubble pink
+// @permission  comments, player
+// @changelog   适配插件接口 2.0：补充权限与版本号
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
