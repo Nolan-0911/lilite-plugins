@@ -1,13 +1,13 @@
 // ==LiLite==
-// @name        快速收藏夹
+// @name        快捷收藏
 // @id          quick-fav-folder
-// @version     1.1
-// @versionCode 2
-// @description 作用：点收藏时直接把视频收藏到设定的收藏夹，再点取消；长按收藏按钮可直接更换快捷收藏夹。权限：actions 接管收藏按钮和长按收藏；biliRead 读取账号与收藏夹列表；biliWrite 添加或移除收藏。风险：会接管原生收藏按钮，只按你的选择操作该收藏夹；不导出 Cookie、不上传数据。
+// @version     1.2
+// @versionCode 3
+// @description 作用：点收藏直接收藏到指定收藏夹，长按原生收藏按钮更换收藏夹。权限：actions 接管收藏按钮；biliRead/biliWrite 读取收藏夹并操作收藏。风险：会接管收藏按钮，仅操作所选收藏夹；不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        star.fill yellow
 // @permission  actions, biliRead, biliWrite
-// @changelog   1.1 长按原生收藏按钮可直接更换快捷收藏夹
+// @changelog   1.2 简化插件名称和说明
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -200,9 +200,9 @@ lilite.actions.on('favoriteHold', async video => {
   return true
 })
 
-lilite.menu.favorite('更换快速收藏夹', () => openFolderPicker({}), { symbol: 'star.fill' })
+lilite.menu.favorite('更换快捷收藏夹', () => openFolderPicker({}), { symbol: 'star.fill' })
 
-lilite.page('快速收藏夹', async () => {
+lilite.page('快捷收藏', async () => {
   const target = getTarget()
   const blocks = []
 
@@ -213,7 +213,7 @@ lilite.page('快速收藏夹', async () => {
     color: 'yellow',
   })
   blocks.push({
-    header: '快速收藏夹',
+    header: '快捷收藏',
     note: target
       ? '点视频页收藏按钮会直接收藏到「' + target.title + '」；长按收藏按钮可更换收藏夹。'
       : '还没有设置。点视频页收藏按钮时会先让你选择收藏夹，也可以长按收藏按钮直接更换。',
