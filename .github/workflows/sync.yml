@@ -14,66 +14,169 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Apply plugin metadata and build index
+      - name: Update plugin descriptions and build index
         env:
           LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main
         run: |
           python3 - <<'PY'
           import json, pathlib, re
           root = pathlib.Path('.')
-          ids = {
-              'plugins/comment-images.js': ('comment-images', 'comments, photos, clipboard, actions'),
-              'plugins/hide-text-comments.js': ('hide-text-comments', 'comments, player'),
-              'plugins/theme-import.js': ('theme-import', 'app, files, network, clipboard, device'),
-              'plugins/old-fans.js': ('old-fans', 'biliRead, biliWrite'),
-              'plugins/save-video.js': ('save-video', 'player, network, photos'),
-              'plugins/stream-copy.js': ('stream-copy', 'player, clipboard'),
+          p = root / 'plugins/theme-import.js'
+          s = p.read_text(encoding='utf-8')
+          if 'lilite.device.paste' in s or '粘贴导入' in s:
+              # 删除 writeTextRange
+              start = s.index('// 把 text 的 [start, end) 分小片写入临时文件')
+              end = s.index('// 把一项内容准备成安装用的 Source', start)
+              s = s[:start] + s[end:]
+              # prepareSource 只保留本地文件/合集内容
+              old = '''  if (item.url) {
+              const p = TMP_DIR + '/u' + (++tmpSeq) + '.json'
+              try {
+                const info = await lilite.download(item.url, { name: p, to: 'files' })
+                if (info) {
+                  const path = info.path || (info.name ? (TMP_DIR + '/' + info.name) : p)
+                  setTmp(path)
+                  return path
+                }
+              } catch (e) {
+                if (isOOM(e)) throw e
+                return { url: item.url }
+              }
+              return { url: item.url }
+            }
+
+          '''
+              assert old in s
+              s = s.replace(old, '', 1)
+              old2 = '''  if (typeof item.start === 'number' && typeof item.end === 'number') {
+              const text = sourceText
+              if (!text) throw new Error('内容已释放')
+              const p = TMP_DIR + '/t' + (++tmpSeq) + '.json'
+              await writeTextRange(p, text, item.start, item.end)
+              setTmp(p)
+              return p
+            }
+
+          '''
+              assert old2 in s
+              s = s.replace(old2, '', 1)
+              start = s.index('// ---------- 批量安装（列表：粘贴 / 剪贴板） ----------')
+              end = s.index('// ---------- 每批最多 5 个：', start)
+              s = s[:start] + s[end:]
+              start = s.index('// ---------- 粘贴文本 / 链接解析（零拷贝：只记偏移，不动原字符串） ----------')
+              end = s.index('// ---------- 已安装主题操作 ----------', start)
+              s = s[:start] + s[end:]
+              old3 = '''  } finally {
+              sourceText = ''
+              await finishBatch(lastOk, stoppedByOOM, 0, true)
+            }
+          }'''
+              assert old3 in s
+              s = s.replace(old3, '''  } finally {
+              await finishBatch(lastOk, stoppedByOOM, 0, true)
+            }
+          }''', 1)
+              s = s.replace("const TEXT_CHUNK = 160000      // 粘贴文本每次写入的字符数（小片走桥接，避免一次性大分配）\n", '', 1)
+              s = s.replace("let sourceText = ''            // 粘贴原文（全局持有，导入结束立即清空释放）\n", '', 1)
+              old4 = '''async function runCheck(text) {
+            const raw = String(text || '')
+            const trimmed = raw.trim()
+            let list = []
+            // 也支持直接粘贴主题包（JSON 数组/多个对象）或链接清单，自动取出其中的主题名/文件名
+            const looksJson = trimmed.charAt(0) === '[' || trimmed.charAt(0) === '{'
+            const looksLinks = !looksJson && /https?:\\/\\//.test(trimmed)
+            if (looksJson || looksLinks) {
+              try {
+                const parts = parseInput(raw)
+                for (const p of parts) {
+                  const lb = p && p.label ? String(p.label) : ''
+                  if (!lb || /^主题 \\d+$/.test(lb)) continue
+                  list.push(lb)
+                }
+              } catch (e) {}
+            }
+            if (!list.length) list = parseNameList(raw)
+            if (!list.length) {'''
+              assert old4 in s
+              s = s.replace(old4, '''async function runCheck(text) {
+            const raw = String(text || '')
+            const list = parseNameList(raw)
+            if (!list.length) {''', 1)
+              s = s.replace("{ text: '粘贴全部主题的文件名或主题名（每行一个），也可以直接把原来的主题包 JSON / 链接清单整段粘进来；会对照当前已安装的主题，列出没找到的。' }", "{ text: '输入全部主题的文件名或主题名（每行一个），会对照当前已安装的主题，列出没找到的。' }", 1)
+              start = s.index('async function copyInstalled() {')
+              end = s.index('// ---------- 页面 ----------', start)
+              s = s[:start] + s[end:]
+              s = s.replace("blocks.push({ header: '主题助手', note: `每批最多 ${BATCH_SIZE} 个：系统选择器每次只能选 1 个（多选会把文件一次性塞进内存导致闪退），装完自动弹下一个，满 ${BATCH_SIZE} 个问是否继续；也可粘贴链接` })",
+                            "blocks.push({ header: '主题助手', note: `只能从本地文件导入；每批最多 ${BATCH_SIZE} 个：系统选择器每次单选 1 个（多选易闪退），装完自动弹下一个，满 ${BATCH_SIZE} 个问是否继续` })", 1)
+              old_buttons = '''        { title: '导入主题包', action: () => { safeRun(pickFilesOneByOne()) }, primary: true, symbol: 'folder.badge.plus' },
+                  { title: '粘贴导入', action: () => { openPasteSheet() }, symbol: 'link' },
+                  { title: '读剪贴板', action: () => { safeRun(importFromClipboard()) }, symbol: 'doc.on.clipboard' },
+                  { title: '导出全部', action: () => { safeRun(exportAllThemes()) }, symbol: 'square.and.arrow.up.on.square' },'''
+              assert old_buttons in s
+              s = s.replace(old_buttons, '''        { title: '导入主题包', action: () => { safeRun(pickFilesOneByOne()) }, primary: true, symbol: 'folder.badge.plus' },
+                  { title: '导出全部', action: () => { safeRun(exportAllThemes()) }, symbol: 'square.and.arrow.up.on.square' },''', 1)
+              s = s.replace("  blocks.push({ header: '查漏', note: '粘贴全部主题的文件名/主题名对照已安装清单' })", "  blocks.push({ header: '查漏', note: '输入全部主题的文件名/主题名对照已安装清单' })", 1)
+              old_check = '''    buttons: [
+                { title: '对照清单查漏', action: () => { openCheckSheet() }, symbol: 'checklist' },
+                { title: '复制已安装清单', action: () => { safeRun(copyInstalled()) }, symbol: 'doc.on.doc' },
+              ],'''
+              assert old_check in s
+              s = s.replace(old_check, '''    buttons: [
+                { title: '对照清单查漏', action: () => { openCheckSheet() }, symbol: 'checklist' },
+              ],''', 1)
+              s = s.replace("      blocks.push({ header: '没有找到的主题', note: '点一下复制这个名称' })", "      blocks.push({ header: '没有找到的主题' })", 1)
+              old_miss = '''        blocks.push({
+                    title: name,
+                    value: '未找到',
+                    symbol: 'xmark.circle.fill',
+                    color: 'red',
+                    action: () => {
+                      try { lilite.copy(name); lilite.toast('已复制：' + name) } catch (e) {}
+                    },
+                  })'''
+              assert old_miss in s
+              s = s.replace(old_miss, '''        blocks.push({
+                    title: name,
+                    value: '未找到',
+                    symbol: 'xmark.circle.fill',
+                    color: 'red',
+                  })''', 1)
+              old_all = '''      blocks.push({
+                  button: '复制全部缺失名称',
+                  symbol: 'doc.on.doc',
+                  action: () => {
+                    try {
+                      lilite.copy(missList.join('\\n'))
+                      lilite.toast('已复制 ' + missList.length + ' 个缺失名称')
+                    } catch (e) {}
+                  },
+                })
+          '''
+              assert old_all in s
+              s = s.replace(old_all, '', 1)
+              old_pickbatch = '''async function pickFilesBatch() {
+            // 兼容旧按钮：现在一律逐个选，避免多选文件撑爆内存
+            return pickFilesOneByOne()
           }
-          for rel, (plugin_id, permission) in ids.items():
-              p = root / rel
-              s = p.read_text(encoding='utf-8')
-              if '// @id' not in s:
-                  s = re.sub(r'(//\s*@name[^\n]*\n)', r'\1' + f'// @id          {plugin_id}\n', s, count=1)
-              if '// @author' not in s:
-                  s = s.replace('// ==/LiLite==', '// @author      诺兰Nolan\n// ==/LiLite==', 1)
-              if '// @source' not in s:
-                  s = s.replace('// ==/LiLite==', '// @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json\n// ==/LiLite==', 1)
 
-              # 旧版插件升级到接口 2.0：补 @versionCode / @permission / @changelog，并递增一次版本。
-              if not re.search(r'//\s*@versionCode\b', s):
-                  def bump(m):
-                      parts = m.group(1).split('.')
-                      parts[-1] = str(int(parts[-1]) + 1)
-                      return '// @version     ' + '.'.join(parts)
-                  s, n = re.subn(r'//\s*@version\s+([0-9]+(?:\.[0-9]+)*)', bump, s, count=1)
-                  if n:
-                      ver = re.search(r'//\s*@version\s+([0-9]+(?:\.[0-9]+)*)', s).group(1)
-                      code = int(''.join(ver.split('.')))
-                      s = re.sub(r'(//\s*@version\s+[^\n]*\n)', r'\1' + f'// @versionCode {code}\n', s, count=1)
-
-              if not re.search(r'//\s*@permission\b', s):
-                  line = f'// @permission  {permission}\n'
-                  if '// @source' in s:
-                      s = s.replace('// @source', line + '// @source', 1)
-                  else:
-                      s = s.replace('// ==/LiLite==', line + '// ==/LiLite==', 1)
-
-              if not re.search(r'//\s*@changelog\b', s):
-                  line = '// @changelog   适配插件接口 2.0：补充权限与版本号\n'
-                  if '// @source' in s:
-                      s = s.replace('// @source', line + '// @source', 1)
-                  else:
-                      s = s.replace('// ==/LiLite==', line + '// ==/LiLite==', 1)
-
+          '''
+              if old_pickbatch in s:
+                  s = s.replace(old_pickbatch, '', 1)
+              s = re.sub(r'(?m)^// @version\s+.*$', '// @version     4.23', s, count=1)
+              s = re.sub(r'(?m)^// @versionCode\s+.*$', '// @versionCode 423', s, count=1)
+              s = re.sub(r'(?m)^// @permission\s+.*$', '// @permission  app, files, device', s, count=1)
+              s = re.sub(r'(?m)^// @changelog\s+.*$', '// @changelog   4.23 仅支持本地文件导入，移除链接/剪贴板导入；精简介绍与权限', s, count=1)
+              desc = '作用：仅从本地文件批量导入主题包（每批最多5个），导出全部/单个主题、对照清单查漏、切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。'
+              s = re.sub(r'(?m)^// @description\s+.*$', '// @description ' + desc, s, count=1)
               p.write_text(s, encoding='utf-8')
 
           descriptions = {
-              'plugins/comment-images.js': ('4.31', '431', '作用：评论区长按「保存所有原图」，按「UP主 - oid - 评论编号 - 序号」批量保存评论配图到相册，也可拷贝图片到剪贴板。权限：comments 读取当前评论及配图地址；photos 将图片写入相册；clipboard 将图片写入剪贴板；actions 接管 App 原生「保存原图」的相簿与文件名。风险：仅在本机处理，不联网、不上传、不读取账号 Cookie；会写入相册和剪贴板，发布确认页可能显示“接管点赞、收藏、分享等按钮”，但实际只处理保存原图，不操作点赞收藏分享。'),
-              'plugins/hide-text-comments.js': ('1.10', '110', '作用：播放页「更多」一键开关，开启后评论区只显示带图评论，隐藏全部纯文字评论（含置顶）。权限：comments 读取评论是否带图并隐藏纯文字评论；player 在播放页「更多」注册开关按钮。风险：仅影响本机显示，不删除评论、不发评论、不联网、不上传任何数据。'),
-              'plugins/theme-import.js': ('4.22', '422', '作用：批量导入主题包（每批最多 5 个）、粘贴链接/文本导入、读剪贴板导入、导出全部已安装主题、对照清单查漏，以及切换/删除主题。权限：app 读取、安装、切换、删除和导出 App 主题；files 读写插件文件夹及选择主题文件；network 下载你粘贴的/指定的外部主题链接；clipboard 复制主题链接或分享文本；device 震动反馈及读取剪贴板。风险：会修改或删除 App 主题（删除前确认）、读取剪贴板文本并访问你提供的外部链接；不读取或上传 B站登录 Cookie，不修改账号数据；请只安装可信来源的主题包。'),
-              'plugins/old-fans.js': ('1.6', '16', '作用：在 UP 主页右上角菜单或插件页输入 UID/空间链接/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查询 UP 主信息、粉丝数和视频作者；biliWrite 调用投币加入老粉接口。风险：会真实消耗账号 3 枚硬币并修改关注关系，取关后身份失效、硬币不退，每个账号最多加入 100 个 UP；不读取或导出 Cookie，不上传账号数据。'),
-              'plugins/save-video.js': ('1.0.8', '108', '作用：在播放器「更多」增加按钮，把当前视频保存为 MP4 到相册（通常 720P/1080P 单文件），方便快速分享。权限：player 解析当前视频播放地址并添加按钮；network 从 B站 CDN 下载视频；photos 将视频写入相册。风险：会访问 B站 CDN 等其他域名（发布确认页会提示“访问 B站以外的网站”），下载会消耗流量和相册空间；仅保存当前视频的 MP4 单文件（试看片段会拒绝保存），不导出 Cookie、不上传账号数据。'),
-              'plugins/stream-copy.js': ('3.16', '316', '作用：在播放页「更多」增加「取流」，一键复制当前播放的视频流、音频流地址（含 UP 主、标题和 BV 号，支持自定义格式）。权限：player 读取当前播放流并解析视频地址；clipboard 将地址复制到剪贴板。风险：只写入剪贴板，不修改账号、不上传数据；播放地址约两小时失效且可能带账号相关参数，请谨慎分享。'),
+              'plugins/comment-images.js': ('4.32', '432', '作用：评论区保存全部原图到相册，可按「UP主 - oid - 编号 - 序号」命名，也可拷图到剪贴板。权限：comments 读评论配图；photos 写相册；clipboard 写剪贴板；actions 改原生保存的相簿和文件名。风险：仅本机处理，不联网、不上传、不读 Cookie；会写相册/剪贴板，发布确认可能提示接管按钮，实际不操作点赞收藏分享。'),
+              'plugins/hide-text-comments.js': ('1.11', '111', '作用：播放页「更多」一键开关，评论区只显示带图评论，隐藏全部纯文字评论（含置顶）。权限：comments 读取评论是否带图并隐藏纯文字评论；player 在播放页注册开关按钮。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。'),
+              'plugins/theme-import.js': ('4.23', '423', '作用：仅从本地文件批量导入主题包（每批最多5个），导出全部/单个主题、对照清单查漏、切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。'),
+              'plugins/old-fans.js': ('1.7', '17', '作用：在 UP 主页菜单或插件页输入 UID/空间/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查 UP 信息、粉丝数和视频作者；biliWrite 调用投币加入接口。风险：会真实消耗 3 枚硬币并改关注关系，取关后身份失效、硬币不退，最多加入 100 个 UP；不导出 Cookie、不上传数据。'),
+              'plugins/save-video.js': ('1.0.9', '109', '作用：播放页「更多」一键保存当前视频为 MP4 到相册（通常 720P/1080P，单文件），方便快速分享。权限：player 解析播放地址并加按钮；network 从 B站 CDN 下载；photos 写入相册。风险：会访问 B站 CDN 等域名（确认页提示访问 B站以外网站），消耗流量和相册空间；试看片段拒绝保存，不导出 Cookie、不上传数据。'),
+              'plugins/stream-copy.js': ('3.17', '317', '作用：播放页「更多」一键复制当前视频流、音频流地址（含 UP 主、标题、BV 号，支持自定义格式）。权限：player 读取当前流并解析地址；clipboard 写入剪贴板。风险：只写剪贴板，不改账号、不上传数据；地址约两小时失效且可能带账号参数，请谨慎分享。'),
           }
           for rel, (ver, code, desc) in descriptions.items():
               p = root / rel
@@ -83,7 +186,7 @@ jobs:
               s = re.sub(r'(?m)^//\s*@version\s+.*$', f'// @version     {ver}', s, count=1)
               s = re.sub(r'(?m)^//\s*@versionCode\s+.*$', f'// @versionCode {code}', s, count=1)
               s = re.sub(r'(?m)^//\s*@description\s+.*$', f'// @description {desc}', s, count=1)
-              s = re.sub(r'(?m)^//\s*@changelog\s+.*$', '// @changelog   补充插件作用、权限用途与风险说明', s, count=1)
+              s = re.sub(r'(?m)^//\s*@changelog\s+.*$', '// @changelog   精简介绍至200字内', s, count=1)
               p.write_text(s, encoding='utf-8')
 
           src = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
