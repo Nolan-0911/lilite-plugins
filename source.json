@@ -6,7 +6,7 @@
   "description": "轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新",
   "version": 1,
   "updatedAt": "2026-12-31T03:15:40Z",
-  "count": 7,
+  "count": 6,
   "sourceUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json",
   "plugins": [
     {
@@ -190,37 +190,6 @@
       "permissions": [
         "player",
         "clipboard"
-      ]
-    },
-    {
-      "id": "quick-fav-folder",
-      "slug": "quick-fav-folder",
-      "name": "快捷收藏",
-      "title": "快捷收藏",
-      "version": "1.32",
-      "description": "作用：长按原生收藏按钮更换快速收藏夹；点按收藏用所选收藏夹快速收藏，未选择时走原生，已收藏时交给原生处理。权限：actions 接管收藏与长按；biliRead/biliWrite 读取收藏夹并添加收藏。风险：会接管收藏按钮并修改收藏关系，不联网、不上传数据。",
-      "author": "诺兰Nolan",
-      "icon": "star.fill pink",
-      "fileName": "quick-fav-folder.js",
-      "filename": "quick-fav-folder.js",
-      "file": "plugins/quick-fav-folder.js",
-      "path": "plugins/quick-fav-folder.js",
-      "url": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "downloadUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "scriptUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/quick-fav-folder.js",
-      "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/quick-fav-folder.js",
-      "sha256": "042249d92af04aec0112716cd02ed30154ac33f86d245b96dde23fd1f6ed166b",
-      "size": 7548,
-      "updatedAt": "2026-12-31T03:15:40Z",
-      "order": 6,
-      "versionCode": 6,
-      "permission": "actions, biliRead, biliWrite",
-      "permissions": [
-        "actions",
-        "biliRead",
-        "biliWrite"
       ]
     }
   ],
@@ -406,37 +375,6 @@
       "permissions": [
         "player",
         "clipboard"
-      ]
-    },
-    {
-      "id": "quick-fav-folder",
-      "slug": "quick-fav-folder",
-      "name": "快捷收藏",
-      "title": "快捷收藏",
-      "version": "1.32",
-      "description": "作用：长按原生收藏按钮更换快速收藏夹；点按收藏用所选收藏夹快速收藏，未选择时走原生，已收藏时交给原生处理。权限：actions 接管收藏与长按；biliRead/biliWrite 读取收藏夹并添加收藏。风险：会接管收藏按钮并修改收藏关系，不联网、不上传数据。",
-      "author": "诺兰Nolan",
-      "icon": "star.fill pink",
-      "fileName": "quick-fav-folder.js",
-      "filename": "quick-fav-folder.js",
-      "file": "plugins/quick-fav-folder.js",
-      "path": "plugins/quick-fav-folder.js",
-      "url": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "downloadUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "scriptUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js",
-      "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/quick-fav-folder.js",
-      "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/quick-fav-folder.js",
-      "sha256": "042249d92af04aec0112716cd02ed30154ac33f86d245b96dde23fd1f6ed166b",
-      "size": 7548,
-      "updatedAt": "2026-12-31T03:15:40Z",
-      "order": 6,
-      "versionCode": 6,
-      "permission": "actions, biliRead, biliWrite",
-      "permissions": [
-        "actions",
-        "biliRead",
-        "biliWrite"
       ]
     }
   ]
