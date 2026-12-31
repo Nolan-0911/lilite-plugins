@@ -5,7 +5,7 @@
   "title": "诺兰的轻哩插件源",
   "description": "轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新",
   "version": 1,
-  "updatedAt": "2026-12-31T01:58:20Z",
+  "updatedAt": "2026-12-31T02:04:51Z",
   "count": 6,
   "sourceUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json",
   "plugins": [
@@ -76,8 +76,8 @@
       "slug": "theme-import",
       "name": "主题助手",
       "title": "主题助手",
-      "version": "4.24",
-      "description": "作用：从本地文件批量导入主题包（每批最多5个），导出全部/单个主题，切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。",
+      "version": "4.25",
+      "description": "作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。",
       "author": "诺兰Nolan",
       "icon": "paintpalette.fill pink",
       "fileName": "theme-import.js",
@@ -90,16 +90,15 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/theme-import.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/theme-import.js",
-      "sha256": "8ecefc079215f96e4864ad1413f620a2e9770cc416bc7d0a5c9110d2ce9a2f95",
-      "size": 22706,
-      "updatedAt": "2026-12-31T01:58:20Z",
+      "sha256": "c40a8368bdab268d7963943c592f0e41f1b931e1e8935ac295649e78c309b6a8",
+      "size": 8378,
+      "updatedAt": "2026-12-31T02:04:51Z",
       "order": 2,
-      "versionCode": 424,
-      "permission": "app, files, device",
+      "versionCode": 425,
+      "permission": "app, files",
       "permissions": [
         "app",
-        "files",
-        "device"
+        "files"
       ]
     },
     {
@@ -262,8 +261,8 @@
       "slug": "theme-import",
       "name": "主题助手",
       "title": "主题助手",
-      "version": "4.24",
-      "description": "作用：从本地文件批量导入主题包（每批最多5个），导出全部/单个主题，切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。",
+      "version": "4.25",
+      "description": "作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。",
       "author": "诺兰Nolan",
       "icon": "paintpalette.fill pink",
       "fileName": "theme-import.js",
@@ -276,16 +275,15 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/theme-import.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/theme-import.js",
-      "sha256": "8ecefc079215f96e4864ad1413f620a2e9770cc416bc7d0a5c9110d2ce9a2f95",
-      "size": 22706,
-      "updatedAt": "2026-12-31T01:58:20Z",
+      "sha256": "c40a8368bdab268d7963943c592f0e41f1b931e1e8935ac295649e78c309b6a8",
+      "size": 8378,
+      "updatedAt": "2026-12-31T02:04:51Z",
       "order": 2,
-      "versionCode": 424,
-      "permission": "app, files, device",
+      "versionCode": 425,
+      "permission": "app, files",
       "permissions": [
         "app",
-        "files",
-        "device"
+        "files"
       ]
     },
     {
