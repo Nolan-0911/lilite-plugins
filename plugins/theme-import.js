@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.21
-// @versionCode 421
-// @description 主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏
+// @version     4.22
+// @versionCode 422
+// @description 作用：批量导入主题包（每批最多 5 个）、粘贴链接/文本导入、读剪贴板导入、导出全部已安装主题、对照清单查漏，以及切换/删除主题。权限：app 读取、安装、切换、删除和导出 App 主题；files 读写插件文件夹及选择主题文件；network 下载你粘贴的/指定的外部主题链接；clipboard 复制主题链接或分享文本；device 震动反馈及读取剪贴板。风险：会修改或删除 App 主题（删除前确认）、读取剪贴板文本并访问你提供的外部链接；不读取或上传 B站登录 Cookie，不修改账号数据；请只安装可信来源的主题包。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files, network, clipboard, device
-// @changelog   适配插件接口 2.0：补充权限与版本号
+// @changelog   补充插件作用、权限用途与风险说明
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

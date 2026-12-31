@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        存评论图
 // @id          comment-images
-// @version     4.30
-// @versionCode 430
-// @description 评论长按按固定格式「UP主 - oid - 评论编号 - 序号」保存全部原图到「哔哩哔哩」相簿
+// @version     4.31
+// @versionCode 431
+// @description 作用：评论区长按「保存所有原图」，按「UP主 - oid - 评论编号 - 序号」批量保存评论配图到相册，也可拷贝图片到剪贴板。权限：comments 读取当前评论及配图地址；photos 将图片写入相册；clipboard 将图片写入剪贴板；actions 接管 App 原生「保存原图」的相簿与文件名。风险：仅在本机处理，不联网、不上传、不读取账号 Cookie；会写入相册和剪贴板，发布确认页可能显示“接管点赞、收藏、分享等按钮”，但实际只处理保存原图，不操作点赞收藏分享。
 // @author      诺兰Nolan
 // @icon        photo.on.rectangle pink
 // @permission  comments, photos, clipboard, actions
-// @changelog   适配插件接口 2.0：补充权限与版本号
+// @changelog   补充插件作用、权限用途与风险说明
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
