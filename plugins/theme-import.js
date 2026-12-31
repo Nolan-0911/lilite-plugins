@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.22
-// @versionCode 422
-// @description 作用：批量导入主题包（每批最多 5 个）、粘贴链接/文本导入、读剪贴板导入、导出全部已安装主题、对照清单查漏，以及切换/删除主题。权限：app 读取、安装、切换、删除和导出 App 主题；files 读写插件文件夹及选择主题文件；network 下载你粘贴的/指定的外部主题链接；clipboard 复制主题链接或分享文本；device 震动反馈及读取剪贴板。风险：会修改或删除 App 主题（删除前确认）、读取剪贴板文本并访问你提供的外部链接；不读取或上传 B站登录 Cookie，不修改账号数据；请只安装可信来源的主题包。
+// @version     4.23
+// @versionCode 423
+// @description 作用：仅从本地文件批量导入主题包（每批最多5个），导出全部/单个主题、对照清单查漏、切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
-// @permission  app, files, network, clipboard, device
-// @changelog   补充插件作用、权限用途与风险说明
+// @permission  app, files, device
+// @changelog   4.23 仅支持本地文件导入，移除链接/剪贴板导入；精简介绍与权限
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -30,7 +30,6 @@ const TMP_DIR = 'theme_import'
 const MAX_RESULTS = 30
 const SHOW_RESULTS = 10
 const MAX_INSTALLED_ROWS = 20
-const TEXT_CHUNK = 160000      // 粘贴文本每次写入的字符数（小片走桥接，避免一次性大分配）
 const MAX_FILE_MB = 40         // 单个主题包超过这个大小直接跳过，防止安装时把 App 内存撑爆
 const MAX_ITEMS = 300          // 单次最多导入项数，防止异常输入
 const BATCH_SIZE = 5           // 每批最多选几个文件（系统选择器不能限数量，改为每次选 1 个、连选 5 次为一批）
@@ -48,7 +47,6 @@ let uiTimer = null
 let rendering = false
 let pendingRefresh = false
 let tmpSeq = 0
-let sourceText = ''            // 粘贴原文（全局持有，导入结束立即清空释放）
 let checkResult = null         // { total, exact, fuzzy, missing: [] }
 
 // 读回上次的导入结果、计数与查漏结果（旧版本数据也能兼容）
@@ -163,21 +161,6 @@ async function cleanupTmp() {
 }
 try { safeRun(cleanupTmp()) } catch (e) {}
 
-// 把 text 的 [start, end) 分小片写入临时文件（避免一次性切片/传大字符串）
-async function writeTextRange(path, text, start, end) {
-  let first = true
-  for (let pos = start; pos < end; pos += TEXT_CHUNK) {
-    const part = text.slice(pos, Math.min(end, pos + TEXT_CHUNK))
-    if (first) {
-      await lilite.files.write(path, part)
-      first = false
-    } else {
-      await lilite.files.append(path, part)
-    }
-  }
-  if (first) await lilite.files.write(path, '')
-}
-
 // 把一项内容准备成安装用的 Source（优先走临时文件路径，失败不盲目回落大对象）
 async function prepareSource(item, setTmp) {
   if (!item) throw new Error('无效项目')
@@ -194,34 +177,9 @@ async function prepareSource(item, setTmp) {
     return f
   }
 
-  if (item.url) {
-    const p = TMP_DIR + '/u' + (++tmpSeq) + '.json'
-    try {
-      const info = await lilite.download(item.url, { name: p, to: 'files' })
-      if (info) {
-        const path = info.path || (info.name ? (TMP_DIR + '/' + info.name) : p)
-        setTmp(path)
-        return path
-      }
-    } catch (e) {
-      if (isOOM(e)) throw e
-      return { url: item.url }
-    }
-    return { url: item.url }
-  }
-
   if (typeof item.content === 'string') {
     const p = TMP_DIR + '/b' + (++tmpSeq) + '.json'
     await lilite.files.write(p, item.content)
-    setTmp(p)
-    return p
-  }
-
-  if (typeof item.start === 'number' && typeof item.end === 'number') {
-    const text = sourceText
-    if (!text) throw new Error('内容已释放')
-    const p = TMP_DIR + '/t' + (++tmpSeq) + '.json'
-    await writeTextRange(p, text, item.start, item.end)
     setTmp(p)
     return p
   }
@@ -297,83 +255,6 @@ async function finishBatch(lastOk, stoppedByOOM, remain, quietIfEmpty) {
       lilite.toast('已导入 ' + runStats.ok + ' 个主题')
     }
   } catch (e) {}
-}
-
-// ---------- 批量安装（列表：粘贴 / 剪贴板） ----------
-
-async function runImport(items) {
-  if (busy) {
-    sourceText = ''
-    try { lilite.toast('正在导入，请稍候') } catch (e) {}
-    return
-  }
-  const list = []
-  if (items) {
-    for (let i = 0; i < items.length; i++) if (items[i]) list.push(items[i])
-  }
-  if (!list.length) {
-    sourceText = ''
-    try { lilite.toast('没有可导入的主题') } catch (e) {}
-    return
-  }
-
-  busy = true
-  busyKind = 'import'
-  cancelRequested = false
-  results = []
-  runStats = { ok: 0, fail: 0 }
-  progress = { done: 0, total: list.length, label: String(list[0].label || '').slice(0, 40) }
-  saveState()
-  refreshPage()
-
-  let lastOk = null
-  let processed = 0
-  let stoppedByOOM = false
-
-  try {
-    try {
-      const l = await lilite.app.themes.list()
-      if (Array.isArray(l)) installedCache = l
-    } catch (e) {}
-
-    for (let i = 0; i < list.length; i++) {
-      if (cancelRequested) break
-      const item = list[i]
-      progress = { done: i, total: list.length, label: String(item.label || '').slice(0, 40) }
-      scheduleRefresh(false)
-
-      if (i > 0) {
-        await sleep(s.gapMs)
-        if (cancelRequested) break
-      }
-
-      const r = await installItem(item, i)
-      list[i] = null
-      processed++
-      if (r.ok) {
-        runStats.ok++
-        if (r.id) lastOk = { id: r.id }
-        pushResult(r)
-      } else {
-        runStats.fail++
-        pushResult(r)
-        if (isOOM(r.message)) {
-          stoppedByOOM = true
-          break
-        }
-      }
-      scheduleRefresh(false)
-    }
-  } catch (e) {
-    try { lilite.toast('导入中断：' + errText(e)) } catch (err) {}
-  } finally {
-    const remain = Math.max(0, list.length - processed)
-    for (let i = 0; i < list.length; i++) list[i] = null
-    list.length = 0
-    // 先释放大文本，再做任何收尾/UI 操作
-    sourceText = ''
-    await finishBatch(lastOk, stoppedByOOM, remain, false)
-  }
 }
 
 // ---------- 每批最多 5 个：系统选择器只能单选（multiple:false），选完一个装完自动再弹，满 5 个问是否继续下一批 ----------
@@ -522,229 +403,7 @@ async function pickFilesOneByOne() {
   } catch (e) {
     try { lilite.toast('导入中断：' + errText(e)) } catch (err) {}
   } finally {
-    sourceText = ''
     await finishBatch(lastOk, stoppedByOOM, 0, true)
-  }
-}
-
-async function pickFilesBatch() {
-  // 兼容旧按钮：现在一律逐个选，避免多选文件撑爆内存
-  return pickFilesOneByOne()
-}
-
-// ---------- 粘贴文本 / 链接解析（零拷贝：只记偏移，不动原字符串） ----------
-
-// 扫描 [from, to) 范围内的顶层 {...} / [...] 片段，返回 [start, end) 偏移；忽略字符串里的括号
-function scanSegments(text, from, to) {
-  const startAt = from == null ? 0 : from
-  const endAt = to == null ? text.length : to
-  const segs = []
-  let depth = 0
-  let start = -1
-  let inStr = false
-  let esc = false
-  for (let i = startAt; i < endAt; i++) {
-    const c = text.charCodeAt(i)
-    if (inStr) {
-      if (esc) esc = false
-      else if (c === 92) esc = true      // \
-      else if (c === 34) inStr = false   // "
-      continue
-    }
-    if (c === 34) { inStr = true; continue }
-    if (c === 123 || c === 91) {         // { [
-      if (depth === 0) start = i
-      depth++
-    } else if (c === 125 || c === 93) {  // } ]
-      if (depth > 0) depth--
-      if (depth === 0 && start >= 0) {
-        segs.push([start, i + 1])
-        start = -1
-        if (segs.length >= MAX_ITEMS) break
-      }
-    }
-  }
-  return segs
-}
-
-function pickName(head) {
-  const m = head.match(/"(?:name|title)"\s*:\s*"((?:[^"\\]|\\.)*)"/)
-  if (!m) return ''
-  try {
-    return String(JSON.parse('"' + m[1] + '"')).slice(0, 40)
-  } catch (e) {
-    return m[1].slice(0, 40)
-  }
-}
-
-function makeChunkItem(text, seg, index) {
-  const head = text.slice(seg[0], Math.min(seg[1], seg[0] + 4000))
-  const name = pickName(head)
-  return { label: name || `主题 ${index + 1}`, start: seg[0], end: seg[1] }
-}
-
-function parseInput(input) {
-  const text = input == null ? '' : String(input)
-  let s0 = 0
-  let e0 = text.length
-  while (s0 < e0 && text.charCodeAt(s0) <= 32) s0++
-  while (e0 > s0 && text.charCodeAt(e0 - 1) <= 32) e0--
-  if (e0 - s0 < 2) return []
-  const items = []
-  const first = text.charCodeAt(s0)
-
-  // 0) 批量导出的主题合集（一个 JSON 包多个主题）
-  if (first === 123 && text.indexOf('lilite-theme-bundle') >= 0 && text.indexOf('lilite-theme-bundle') < s0 + 200) {
-    try {
-      const obj = JSON.parse(text.slice(s0, e0))
-      if (obj && obj.format === 'lilite-theme-bundle' && Array.isArray(obj.themes)) {
-        for (let i = 0; i < obj.themes.length && items.length < MAX_ITEMS; i++) {
-          const t = obj.themes[i] || {}
-          const content = typeof t.content === 'string' ? t.content : ''
-          if (!content) continue
-          items.push({ label: String(t.name || t.id || `主题 ${i + 1}`).slice(0, 60), content })
-        }
-        if (items.length) return items
-      }
-    } catch (e) {}
-  }
-
-  // 1) JSON 数组 / 单个对象 / 连续多个对象：只记录偏移
-  if (first === 91 || first === 123) {   // [ or {
-    const segs = scanSegments(text, s0, e0)
-    if (segs.length) {
-      if (segs.length === 1 && first === 91 && segs[0][0] === s0 && segs[0][1] === e0) {
-        // 整个输入是一个数组：把数组里的元素逐个当主题
-        const inner = scanSegments(text, s0 + 1, e0 - 1)
-        for (let i = 0; i < inner.length; i++) items.push(makeChunkItem(text, inner[i], items.length))
-      } else {
-        for (let i = 0; i < segs.length; i++) {
-          const seg = segs[i]
-          if (text.charCodeAt(seg[0]) === 91) {
-            const inner = scanSegments(text, seg[0] + 1, seg[1] - 1)
-            for (let k = 0; k < inner.length && items.length < MAX_ITEMS; k++) {
-              items.push(makeChunkItem(text, inner[k], items.length))
-            }
-          } else {
-            items.push(makeChunkItem(text, seg, items.length))
-          }
-          if (items.length >= MAX_ITEMS) break
-        }
-      }
-      if (items.length) return items
-    }
-  }
-
-  // 2) 文本里的链接（不整段 split，直接在原文上扫）
-  const urlRe = /https?:\/\/[^\s"'<>`]+/g
-  const seen = new Set()
-  let m
-  while ((m = urlRe.exec(text)) !== null) {
-    if (m.index < s0) continue
-    if (m.index >= e0) break
-    // 跳过 # 开头的注释行
-    const ls = text.lastIndexOf('\n', m.index - 1) + 1
-    let q = ls
-    while (q < m.index && text.charCodeAt(q) <= 32) q++
-    if (text.charCodeAt(q) === 35) continue    // '#'
-    const u = m[0].replace(/[)\]}>，。、；;！!？?]+$/g, '')
-    if (!u || seen.has(u)) continue
-    seen.add(u)
-    let name = ''
-    try {
-      const p = new URL(u).pathname.split('/').filter(Boolean).pop() || ''
-      name = decodeURIComponent(p)
-    } catch (e) {}
-    items.push({ label: (name || u).slice(0, 60), url: u })
-    if (items.length >= MAX_ITEMS) break
-  }
-  if (items.length) return items
-
-  // 3) 其它文本：当作一整份主题内容试一次
-  if (e0 - s0 > 1) {
-    let nl = text.indexOf('\n', s0)
-    if (nl < 0 || nl > e0) nl = e0
-    const firstLine = text.slice(s0, Math.min(nl, s0 + 24))
-    items.push({ label: firstLine || '粘贴的主题', start: s0, end: e0 })
-  }
-  return items
-}
-
-async function submitText(text) {
-  let raw = String(text || '')
-  let items = []
-  try {
-    items = parseInput(raw)
-  } catch (e) {
-    raw = null
-    try { lilite.toast('内容解析失败：' + errText(e)) } catch (err) {}
-    return
-  }
-  if (!items.length) {
-    raw = null
-    try { lilite.toast('没识别到链接或主题内容') } catch (e) {}
-    return
-  }
-  try { await lilite.app.back() } catch (e) {}
-  sourceText = items.some(it => typeof it.start === 'number' && typeof it.end === 'number') ? raw : ''
-  raw = null
-  await runImport(items)
-}
-
-async function importFromClipboard() {
-  if (busy) {
-    try { lilite.toast('正在导入，请稍候') } catch (e) {}
-    return
-  }
-  let text = ''
-  try { text = await lilite.device.paste() } catch (e) {}
-  if (!text || !String(text).trim()) {
-    try { lilite.toast('剪贴板里没有文字') } catch (e) {}
-    return
-  }
-  let raw = String(text)
-  text = null
-  let items = []
-  try {
-    items = parseInput(raw)
-  } catch (e) {
-    raw = null
-    try { lilite.toast('内容解析失败：' + errText(e)) } catch (err) {}
-    return
-  }
-  if (!items.length) {
-    raw = null
-    try { lilite.toast('没识别到链接或主题内容') } catch (e) {}
-    return
-  }
-  sourceText = items.some(it => typeof it.start === 'number' && typeof it.end === 'number') ? raw : ''
-  raw = null
-  await runImport(items)
-}
-
-function openPasteSheet() {
-  try {
-    lilite.sheet('主题助手', () => {
-      try {
-        return [
-          { text: '每行一个主题链接，也可以把整段主题文本或 JSON 直接粘贴进来，会逐个安装。' },
-          {
-            input: '导入',
-            value: '',
-            multiline: true,
-            placeholder: 'https://…\nhttps://…',
-            onSubmit: text => { safeRun(submitText(text)) },
-          },
-        ]
-      } catch (e) {
-        return [
-          { header: '主题助手' },
-          { text: '面板出错：' + errText(e) },
-        ]
-      }
-    })
-  } catch (e) {
-    try { lilite.toast('打不开面板：' + errText(e)) } catch (err) {}
   }
 }
 
@@ -918,22 +577,7 @@ function parseNameList(text) {
 
 async function runCheck(text) {
   const raw = String(text || '')
-  const trimmed = raw.trim()
-  let list = []
-  // 也支持直接粘贴主题包（JSON 数组/多个对象）或链接清单，自动取出其中的主题名/文件名
-  const looksJson = trimmed.charAt(0) === '[' || trimmed.charAt(0) === '{'
-  const looksLinks = !looksJson && /https?:\/\//.test(trimmed)
-  if (looksJson || looksLinks) {
-    try {
-      const parts = parseInput(raw)
-      for (const p of parts) {
-        const lb = p && p.label ? String(p.label) : ''
-        if (!lb || /^主题 \d+$/.test(lb)) continue
-        list.push(lb)
-      }
-    } catch (e) {}
-  }
-  if (!list.length) list = parseNameList(raw)
+  const list = parseNameList(raw)
   if (!list.length) {
     try { lilite.toast('没有识别到主题名称') } catch (e) {}
     return
@@ -1008,7 +652,7 @@ function openCheckSheet() {
     lilite.sheet('对照清单查漏', () => {
       try {
         return [
-          { text: '粘贴全部主题的文件名或主题名（每行一个），也可以直接把原来的主题包 JSON / 链接清单整段粘进来；会对照当前已安装的主题，列出没找到的。' },
+          { text: '输入全部主题的文件名或主题名（每行一个），会对照当前已安装的主题，列出没找到的。' },
           {
             input: '对照',
             value: '',
@@ -1023,32 +667,6 @@ function openCheckSheet() {
     })
   } catch (e) {
     try { lilite.toast('打不开面板：' + errText(e)) } catch (err) {}
-  }
-}
-
-async function copyInstalled() {
-  try {
-    let list = []
-    try {
-      const l = await lilite.app.themes.list()
-      if (Array.isArray(l)) {
-        list = l
-        installedCache = l
-      }
-    } catch (e) {}
-    const lines = []
-    for (const t of list) {
-      if (!t) continue
-      lines.push(t.name ? String(t.name) : String(t.id || ''))
-    }
-    if (!lines.length) {
-      lilite.toast('还没有已安装主题')
-      return
-    }
-    lilite.copy(lines.join('\n'))
-    lilite.toast('已复制 ' + lines.length + ' 个已安装主题名称')
-  } catch (e) {
-    try { lilite.toast('复制失败：' + errText(e)) } catch (err) {}
   }
 }
 
@@ -1099,7 +717,7 @@ async function buildPage() {
     })
   }
 
-  blocks.push({ header: '主题助手', note: `每批最多 ${BATCH_SIZE} 个：系统选择器每次只能选 1 个（多选会把文件一次性塞进内存导致闪退），装完自动弹下一个，满 ${BATCH_SIZE} 个问是否继续；也可粘贴链接` })
+  blocks.push({ header: '主题助手', note: `只能从本地文件导入；每批最多 ${BATCH_SIZE} 个：系统选择器每次单选 1 个（多选易闪退），装完自动弹下一个，满 ${BATCH_SIZE} 个问是否继续` })
   if (busy) {
     blocks.push({
       buttons: [
@@ -1110,8 +728,6 @@ async function buildPage() {
     blocks.push({
       buttons: [
         { title: '导入主题包', action: () => { safeRun(pickFilesOneByOne()) }, primary: true, symbol: 'folder.badge.plus' },
-        { title: '粘贴导入', action: () => { openPasteSheet() }, symbol: 'link' },
-        { title: '读剪贴板', action: () => { safeRun(importFromClipboard()) }, symbol: 'doc.on.clipboard' },
         { title: '导出全部', action: () => { safeRun(exportAllThemes()) }, symbol: 'square.and.arrow.up.on.square' },
       ],
     })
@@ -1155,11 +771,10 @@ async function buildPage() {
     }
   }
 
-  blocks.push({ header: '查漏', note: '粘贴全部主题的文件名/主题名对照已安装清单' })
+  blocks.push({ header: '查漏', note: '输入全部主题的文件名/主题名对照已安装清单' })
   blocks.push({
     buttons: [
       { title: '对照清单查漏', action: () => { openCheckSheet() }, symbol: 'checklist' },
-      { title: '复制已安装清单', action: () => { safeRun(copyInstalled()) }, symbol: 'doc.on.doc' },
     ],
   })
   if (checkResult) {
@@ -1176,28 +791,15 @@ async function buildPage() {
       blocks.push({ text: `其中 **${checkResult.fuzzy}** 个是按近似名称匹配上的（文件名和主题名略有差异）。` })
     }
     if (missList.length) {
-      blocks.push({ header: '没有找到的主题', note: '点一下复制这个名称' })
+      blocks.push({ header: '没有找到的主题' })
       for (const name of missList) {
         blocks.push({
           title: name,
           value: '未找到',
           symbol: 'xmark.circle.fill',
           color: 'red',
-          action: () => {
-            try { lilite.copy(name); lilite.toast('已复制：' + name) } catch (e) {}
-          },
         })
       }
-      blocks.push({
-        button: '复制全部缺失名称',
-        symbol: 'doc.on.doc',
-        action: () => {
-          try {
-            lilite.copy(missList.join('\n'))
-            lilite.toast('已复制 ' + missList.length + ' 个缺失名称')
-          } catch (e) {}
-        },
-      })
     } else {
       blocks.push({ text: '这份清单里的主题都已安装。' })
     }

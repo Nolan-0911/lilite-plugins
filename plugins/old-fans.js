@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        成为老粉
 // @id          old-fans
-// @version     1.6
-// @versionCode 16
-// @description 作用：在 UP 主页右上角菜单或插件页输入 UID/空间链接/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查询 UP 主信息、粉丝数和视频作者；biliWrite 调用投币加入老粉接口。风险：会真实消耗账号 3 枚硬币并修改关注关系，取关后身份失效、硬币不退，每个账号最多加入 100 个 UP；不读取或导出 Cookie，不上传账号数据。
+// @version     1.7
+// @versionCode 17
+// @description 作用：在 UP 主页菜单或插件页输入 UID/空间/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查 UP 信息、粉丝数和视频作者；biliWrite 调用投币加入接口。风险：会真实消耗 3 枚硬币并改关注关系，取关后身份失效、硬币不退，最多加入 100 个 UP；不导出 Cookie、不上传数据。
 // @author      诺兰Nolan
 // @icon        heart.fill pink
 // @permission  biliRead, biliWrite
-// @changelog   补充插件作用、权限用途与风险说明
+// @changelog   精简介绍至200字内
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

@@ -1,12 +1,12 @@
 // ==LiLite==
 // @name 保存视频
 // @id          save-video
-// @description 作用：在播放器「更多」增加按钮，把当前视频保存为 MP4 到相册（通常 720P/1080P 单文件），方便快速分享。权限：player 解析当前视频播放地址并添加按钮；network 从 B站 CDN 下载视频；photos 将视频写入相册。风险：会访问 B站 CDN 等其他域名（发布确认页会提示“访问 B站以外的网站”），下载会消耗流量和相册空间；仅保存当前视频的 MP4 单文件（试看片段会拒绝保存），不导出 Cookie、不上传账号数据。
-// @version     1.0.8
-// @versionCode 108
+// @description 作用：播放页「更多」一键保存当前视频为 MP4 到相册（通常 720P/1080P，单文件），方便快速分享。权限：player 解析播放地址并加按钮；network 从 B站 CDN 下载；photos 写入相册。风险：会访问 B站 CDN 等域名（确认页提示访问 B站以外网站），消耗流量和相册空间；试看片段拒绝保存，不导出 Cookie、不上传数据。
+// @version     1.0.9
+// @versionCode 109
 // @author 诺兰Nolan
 // @permission  player, network, photos
-// @changelog   补充插件作用、权限用途与风险说明
+// @changelog   精简介绍至200字内
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

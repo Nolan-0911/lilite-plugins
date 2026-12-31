@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        取流
 // @id          stream-copy
-// @version     3.16
-// @versionCode 316
-// @description 作用：在播放页「更多」增加「取流」，一键复制当前播放的视频流、音频流地址（含 UP 主、标题和 BV 号，支持自定义格式）。权限：player 读取当前播放流并解析视频地址；clipboard 将地址复制到剪贴板。风险：只写入剪贴板，不修改账号、不上传数据；播放地址约两小时失效且可能带账号相关参数，请谨慎分享。
+// @version     3.17
+// @versionCode 317
+// @description 作用：播放页「更多」一键复制当前视频流、音频流地址（含 UP 主、标题、BV 号，支持自定义格式）。权限：player 读取当前流并解析地址；clipboard 写入剪贴板。风险：只写剪贴板，不改账号、不上传数据；地址约两小时失效且可能带账号参数，请谨慎分享。
 // @author      诺兰Nolan
 // @icon        link pink
 // @permission  player, clipboard
-// @changelog   补充插件作用、权限用途与风险说明
+// @changelog   精简介绍至200字内
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 

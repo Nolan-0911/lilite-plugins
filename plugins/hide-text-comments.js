@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.10
-// @versionCode 110
-// @description 作用：播放页「更多」一键开关，开启后评论区只显示带图评论，隐藏全部纯文字评论（含置顶）。权限：comments 读取评论是否带图并隐藏纯文字评论；player 在播放页「更多」注册开关按钮。风险：仅影响本机显示，不删除评论、不发评论、不联网、不上传任何数据。
+// @version     1.11
+// @versionCode 111
+// @description 作用：播放页「更多」一键开关，评论区只显示带图评论，隐藏全部纯文字评论（含置顶）。权限：comments 读取评论是否带图并隐藏纯文字评论；player 在播放页注册开关按钮。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        text.bubble pink
 // @permission  comments, player
-// @changelog   补充插件作用、权限用途与风险说明
+// @changelog   精简介绍至200字内
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
