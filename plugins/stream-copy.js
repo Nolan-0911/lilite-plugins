@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        取流
 // @id          stream-copy
-// @version     3.14
-// @versionCode 314
-// @description 一键复制当前播放的视频流和音频流地址（带标题和 BV 号）
+// @version     3.16
+// @versionCode 316
+// @description 作用：在播放页「更多」增加「取流」，一键复制当前播放的视频流、音频流地址（含 UP 主、标题和 BV 号，支持自定义格式）。权限：player 读取当前播放流并解析视频地址；clipboard 将地址复制到剪贴板。风险：只写入剪贴板，不修改账号、不上传数据；播放地址约两小时失效且可能带账号相关参数，请谨慎分享。
 // @author      诺兰Nolan
 // @icon        link pink
 // @permission  player, clipboard
-// @changelog   适配插件接口 2.0：补充权限与版本号
+// @changelog   补充插件作用、权限用途与风险说明
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -16,9 +16,9 @@ const s = lilite.settings({
     title: '复制格式',
     default: 'lines',
     options: [
-      { title: '标题、BV 号 + 两行链接', value: 'lines' },
-      { title: '仅两行链接（视频、音频）', value: 'links' },
-      { title: 'JSON（含标题、BV 号）', value: 'json' },
+      { title: 'UP 主、标题、BV 号 + 两行链接', value: 'lines' },
+      { title: '仅两行链接（视频、音频，前带 UP 主名）', value: 'links' },
+      { title: 'JSON（含 UP 主、标题、BV 号）', value: 'json' },
     ],
   },
 })
@@ -51,15 +51,21 @@ function sourceUrls(src) {
 
 // ---------- 拼复制文本（带标题和 BV 号） ----------
 
-function buildCopyText(vurl, aurl, title, bvid) {
+function buildCopyText(vurl, aurl, title, bvid, up) {
   const fmt = s.format === 'labels' ? 'lines' : s.format
+  const upName = up || ''
   if (fmt === 'json') {
-    return JSON.stringify({ title: title || '', bvid: bvid || '', video: vurl, audio: aurl })
+    return JSON.stringify({ up: upName, title: title || '', bvid: bvid || '', video: vurl, audio: aurl })
   }
   if (fmt === 'links') {
-    return aurl ? `${vurl}\n${aurl}` : vurl
+    const parts = []
+    if (upName) parts.push('UP主：' + upName)
+    if (vurl) parts.push(vurl)
+    if (aurl) parts.push(aurl)
+    return parts.join('\n')
   }
   const lines = []
+  if (upName) lines.push('UP主：' + upName)
   if (title) lines.push('标题：' + title)
   if (bvid) lines.push('BV号：' + bvid)
   if (vurl) lines.push('视频：' + vurl)
@@ -168,13 +174,14 @@ async function getResolved(video) {
 async function quickCopy(video) {
   try {
     const title = (video && video.title) || ''
+    const up = (video && video.owner && video.owner.name) || ''
     const live = await getLiveSource()
     const liveUrls = sourceUrls(live)
 
     // 只复制播放器正在播的地址：与 App「播放地址」面板完全一致
     if ((liveUrls.vurl || liveUrls.aurl) && liveBelongsTo(live, video)) {
       const bvid = (video && video.bvid) || (live && live.bvid) || ''
-      lilite.copy(buildCopyText(liveUrls.vurl, liveUrls.aurl, title, bvid))
+      lilite.copy(buildCopyText(liveUrls.vurl, liveUrls.aurl, title, bvid, up))
       const q = liveQualityLabel(live)
       showNotice(`已复制${q ? ' ' + q : ''}${liveUrls.aurl ? ' 音视频' : ' 视频'}地址`)
       return
@@ -184,7 +191,7 @@ async function quickCopy(video) {
     const resolved = await getResolved(video)
     if (resolved) {
       const bvid = (video && video.bvid) || ''
-      lilite.copy(buildCopyText(resolved.vurl, resolved.aurl, title, bvid))
+      lilite.copy(buildCopyText(resolved.vurl, resolved.aurl, title, bvid, up))
       const q = qnLabel(resolved.v && resolved.v.id) || resolved.qualityName || (resolved.v && resolved.v.name) || ''
       showNotice(`已复制${q ? ' ' + q : ''}${resolved.aurl ? ' 音视频' : ' 视频'}地址`)
       return
