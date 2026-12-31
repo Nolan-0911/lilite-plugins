@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        成为老粉
 // @id          old-fans
-// @version     1.8
-// @versionCode 18
-// @description 作用：在 UP 主页菜单或插件页输入 UID/空间/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查 UP 信息、粉丝数和视频作者；biliWrite 调用投币加入接口。风险：会真实消耗 3 枚硬币并改关注关系，取关后身份失效、硬币不退，最多加入 100 个 UP；不导出 Cookie、不上传数据。不保证可以成为老粉，一切以B站官方为准
+// @version     1.9
+// @versionCode 19
+// @description 作用：在 UP 主页菜单或插件页输入 UID/空间/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查 UP 信息、粉丝数和视频作者；biliWrite 调用投币加入接口。风险：成功会消耗 3 枚硬币并改关注关系，取关后身份失效、硬币不退，最多加入 100 个 UP；加入失败不消耗硬币；不导出 Cookie、不上传数据。不保证成为老粉，以B站官方为准
 // @author      诺兰Nolan
 // @icon        heart.fill pink
 // @permission  biliRead, biliWrite
-// @changelog   1.8 补充说明：不保证可以成为老粉，一切以B站官方为准
+// @changelog   1.9 说明补充：加入老粉失败时不消耗硬币
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -93,7 +93,7 @@ async function startJoin(mid, name) {
       note: `UID ${info.mid}${info.fans ? ` · ${info.fans} 粉丝` : ''}`,
     },
     {
-      text: '参与「老粉计划」需要**投 3 枚硬币**支持 TA：\n\n- UP 粉丝破 1000 前，你在 TA 的评论区和粉丝列表显示「原始粉丝」铭牌；破 1000 后变成「老粉」\n- 会自动特别关注 TA；之后取关身份失效，硬币不退\n- 每个用户最多成为 100 个 UP 的原始粉丝',
+      text: '参与「老粉计划」需要**投 3 枚硬币**支持 TA：\n\n- UP 粉丝破 1000 前，你在 TA 的评论区和粉丝列表显示「原始粉丝」铭牌；破 1000 后变成「老粉」\n- 会自动特别关注 TA；之后取关身份失效，硬币不退\n- 每个用户最多成为 100 个 UP 的原始粉丝\n- 加入失败不消耗硬币',
     },
     { button: '确认投 3 枚硬币，成为老粉', primary: true, action: () => doJoin(info.mid, display) },
     { button: '取消', action: () => {} },
@@ -145,7 +145,7 @@ lilite.page('成为老粉', () => [
     onSubmit: handleInput,
   },
   {
-    text: '在 UP 主页右上角菜单可以直接「成为老粉」。\n参与老粉计划会**投 3 枚硬币**，取关后身份失效、硬币不退。',
+    text: '在 UP 主页右上角菜单可以直接「成为老粉」。\n参与老粉计划成功会**投 3 枚硬币**，取关后身份失效、硬币不退；加入失败不消耗硬币。',
   },
 ], { symbol: 'heart.fill', color: 'pink' })
 
