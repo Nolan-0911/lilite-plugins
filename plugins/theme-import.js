@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.23
-// @versionCode 423
-// @description 作用：仅从本地文件批量导入主题包（每批最多5个），导出全部/单个主题、对照清单查漏、切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。
+// @version     4.24
+// @versionCode 424
+// @description 作用：从本地文件批量导入主题包（每批最多5个），导出全部/单个主题，切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files, device
-// @changelog   4.23 仅支持本地文件导入，移除链接/剪贴板导入；精简介绍与权限
+// @changelog   4.24 移除查漏功能，仅保留导入和导出
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -47,9 +47,8 @@ let uiTimer = null
 let rendering = false
 let pendingRefresh = false
 let tmpSeq = 0
-let checkResult = null         // { total, exact, fuzzy, missing: [] }
 
-// 读回上次的导入结果、计数与查漏结果（旧版本数据也能兼容）
+// 读回上次的导入结果与计数（旧版本数据也能兼容）
 try {
   const saved = JSON.parse(localStorage.getItem('lastResults') || '[]')
   if (Array.isArray(saved)) results = saved.slice(-MAX_RESULTS)
@@ -62,8 +61,6 @@ try {
       fail: results.filter(r => !r.ok).length,
     }
   }
-  const ck = JSON.parse(localStorage.getItem('lastCheck') || 'null')
-  if (ck && typeof ck === 'object' && Array.isArray(ck.missing)) checkResult = ck
 } catch (e) {}
 
 function pushResult(r) {
@@ -552,124 +549,6 @@ function finishExport() {
   scheduleRefresh(true)
 }
 
-// ---------- 对照清单查漏 ----------
-
-function normalizeName(v) {
-  let s = String(v == null ? '' : v).trim().toLowerCase()
-  s = s.replace(/\.(json|lilite|theme|txt)$/i, '')
-  s = s.replace(/[\s_\-·.（）()【】\[\]「」《》]+/g, '')
-  return s
-}
-
-function parseNameList(text) {
-  const out = []
-  const lines = String(text || '').split(/\r?\n/)
-  const seen = new Set()
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim()
-    if (!line || line.charAt(0) === '#') continue
-    if (seen.has(line)) continue
-    seen.add(line)
-    out.push(line)
-  }
-  return out
-}
-
-async function runCheck(text) {
-  const raw = String(text || '')
-  const list = parseNameList(raw)
-  if (!list.length) {
-    try { lilite.toast('没有识别到主题名称') } catch (e) {}
-    return
-  }
-  let installed = []
-  try {
-    const l = await lilite.app.themes.list()
-    if (Array.isArray(l)) {
-      installed = l
-      installedCache = l
-    }
-  } catch (e) {}
-
-  const nameKeys = []
-  const idKeys = []
-  for (const t of installed) {
-    if (!t) continue
-    if (t.name) {
-      const k = normalizeName(t.name)
-      if (k) nameKeys.push(k)
-    }
-    if (t.id) {
-      const k = normalizeName(t.id)
-      if (k) idKeys.push(k)
-    }
-  }
-
-  const missing = []
-  const unresolved = []
-  let exact = 0
-  let fuzzy = 0
-
-  for (const item of list) {
-    const key = normalizeName(item)
-    if (!key) continue
-    if (nameKeys.includes(key) || idKeys.includes(key)) {
-      exact++
-    } else {
-      unresolved.push({ raw: item, key: key })
-    }
-  }
-  for (const u of unresolved) {
-    let hit = false
-    for (const nk of nameKeys) {
-      if (nk && (nk.includes(u.key) || u.key.includes(nk))) { hit = true; break }
-    }
-    if (!hit) {
-      for (const ik of idKeys) {
-        if (ik && (ik.includes(u.key) || u.key.includes(ik))) { hit = true; break }
-      }
-    }
-    if (hit) fuzzy++
-    else missing.push(u.raw)
-  }
-
-  checkResult = { total: list.length, exact: exact, fuzzy: fuzzy, missing: missing }
-  try { localStorage.setItem('lastCheck', JSON.stringify(checkResult)) } catch (e) {}
-  refreshPage()
-  try {
-    const miss = missing.length
-    lilite.toast(miss ? '对照完成：缺 ' + miss + ' 个' : '对照完成：清单里的都已安装')
-  } catch (e) {}
-}
-
-async function checkFromSheet(text) {
-  try { await lilite.app.back() } catch (e) {}
-  await runCheck(text)
-}
-
-function openCheckSheet() {
-  try {
-    lilite.sheet('对照清单查漏', () => {
-      try {
-        return [
-          { text: '输入全部主题的文件名或主题名（每行一个），会对照当前已安装的主题，列出没找到的。' },
-          {
-            input: '对照',
-            value: '',
-            multiline: true,
-            placeholder: '主题A\n主题B.json\n…',
-            onSubmit: text => { safeRun(checkFromSheet(text)) },
-          },
-        ]
-      } catch (e) {
-        return [{ header: '对照清单查漏' }, { text: '面板出错：' + errText(e) }]
-      }
-    })
-  } catch (e) {
-    try { lilite.toast('打不开面板：' + errText(e)) } catch (err) {}
-  }
-}
-
 // ---------- 页面 ----------
 
 async function buildPage() {
@@ -768,40 +647,6 @@ async function buildPage() {
           color: 'red',
         })
       }
-    }
-  }
-
-  blocks.push({ header: '查漏', note: '输入全部主题的文件名/主题名对照已安装清单' })
-  blocks.push({
-    buttons: [
-      { title: '对照清单查漏', action: () => { openCheckSheet() }, symbol: 'checklist' },
-    ],
-  })
-  if (checkResult) {
-    const found = (Number(checkResult.exact) || 0) + (Number(checkResult.fuzzy) || 0)
-    const missList = Array.isArray(checkResult.missing) ? checkResult.missing : []
-    blocks.push({
-      stats: [
-        { title: '对照总数', value: Number(checkResult.total) || 0, symbol: 'list.number', color: 'blue' },
-        { title: '已安装命中', value: found, symbol: 'checkmark.circle.fill', color: 'green' },
-        { title: '没找到', value: missList.length, symbol: 'questionmark.circle.fill', color: missList.length ? 'red' : 'gray' },
-      ],
-    })
-    if (Number(checkResult.fuzzy) > 0) {
-      blocks.push({ text: `其中 **${checkResult.fuzzy}** 个是按近似名称匹配上的（文件名和主题名略有差异）。` })
-    }
-    if (missList.length) {
-      blocks.push({ header: '没有找到的主题' })
-      for (const name of missList) {
-        blocks.push({
-          title: name,
-          value: '未找到',
-          symbol: 'xmark.circle.fill',
-          color: 'red',
-        })
-      }
-    } else {
-      blocks.push({ text: '这份清单里的主题都已安装。' })
     }
   }
 
