@@ -14,32 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Theme assistant 4.24 only keep import and export
-        run: |
-          python3 - <<'PY'
-          import pathlib, re
-          p = pathlib.Path('plugins/theme-import.js')
-          s = p.read_text(encoding='utf-8')
-          if '// @version     4.24' not in s:
-              s = s.replace("let checkResult = null         // { total, exact, fuzzy, missing: [] }\n", '', 1)
-              old_ck = "  const ck = JSON.parse(localStorage.getItem('lastCheck') || 'null')\n  if (ck && typeof ck === 'object' && Array.isArray(ck.missing)) checkResult = ck\n"
-              assert old_ck in s
-              s = s.replace(old_ck, '', 1)
-              s = s.replace('// 读回上次的导入结果、计数与查漏结果（旧版本数据也能兼容）', '// 读回上次的导入结果与计数（旧版本数据也能兼容）', 1)
-              a = s.index('// ---------- 对照清单查漏 ----------')
-              b = s.index('// ---------- 页面 ----------', a)
-              s = s[:a] + s[b:]
-              a = s.index("  blocks.push({ header: '查漏', note: '输入全部主题的文件名/主题名对照已安装清单' })")
-              b = s.index('  const installedShown = installed', a)
-              s = s[:a] + s[b:]
-              desc = '作用：从本地文件批量导入主题包（每批最多5个），导出全部/单个主题，切换或删除主题。权限：app 管理主题；files 选本地文件及读写插件文件；device 仅震动反馈。风险：会修改或删除 App 主题（删除前确认），只访问你选择的本地文件，不联网、不读剪贴板、不导出 Cookie、不上传数据。'
-              s = re.sub(r'(?m)^// @version\s+.*$', '// @version     4.24', s, count=1)
-              s = re.sub(r'(?m)^// @versionCode\s+.*$', '// @versionCode 424', s, count=1)
-              s = re.sub(r'(?m)^// @description\s+.*$', '// @description ' + desc, s, count=1)
-              s = re.sub(r'(?m)^// @changelog\s+.*$', '// @changelog   4.24 移除查漏功能，仅保留导入和导出', s, count=1)
-              p.write_text(s, encoding='utf-8')
-          PY
-
       - name: Build index
         env:
           LILITE_BASE_URL: https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main
