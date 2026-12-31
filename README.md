@@ -12,7 +12,7 @@
 | 成为老粉 | 1.9 | 作用：在 UP 主页菜单或插件页输入 UID/空间/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查 UP 信息、粉丝数和视频作者；biliWrite 调用投币加入接口。风险：成功会消耗 3 枚硬币并改关注关系，取关后身份失效、硬币不退，最多加入 100 个 UP；加入失败不消耗硬币；不导出 Cookie、不上传数据。不保证成为老粉，以B站官方为准 | [old-fans.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js) |
 | 保存视频 | 1.0.9 | 作用：播放页「更多」一键保存当前视频为 MP4 到相册（通常 720P/1080P，单文件），方便快速分享。权限：player 解析播放地址并加按钮；network 从 B站 CDN 下载；photos 写入相册。风险：会访问 B站 CDN 等域名（确认页提示访问 B站以外网站），消耗流量和相册空间；试看片段拒绝保存，不导出 Cookie、不上传数据。 | [save-video.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/save-video.js) |
 | 取流 | 3.17 | 作用：播放页「更多」一键复制当前视频流、音频流地址（含 UP 主、标题、BV 号，支持自定义格式）。权限：player 读取当前流并解析地址；clipboard 写入剪贴板。风险：只写剪贴板，不改账号、不上传数据；地址约两小时失效且可能带账号参数，请谨慎分享。 | [stream-copy.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/stream-copy.js) |
-| 快捷收藏 | 1.31 | 作用：长按原生收藏按钮更换快速收藏夹，点按保持原生快速收藏。权限：actions 接管收藏长按；app 修改快速收藏夹设置；biliRead 读取收藏夹列表。风险：会接管长按收藏并修改 App 的快速收藏夹设置，不联网、不上传数据。 | [quick-fav-folder.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js) |
+| 快捷收藏 | 1.32 | 作用：长按原生收藏按钮更换快速收藏夹；点按收藏用所选收藏夹快速收藏，未选择时走原生，已收藏时交给原生处理。权限：actions 接管收藏与长按；biliRead/biliWrite 读取收藏夹并添加收藏。风险：会接管收藏按钮并修改收藏关系，不联网、不上传数据。 | [quick-fav-folder.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/quick-fav-folder.js) |
 
 ## 更新方式
 
