@@ -22,41 +22,51 @@ jobs:
           import json, pathlib, re
           root = pathlib.Path('.')
           ids = {
-              'plugins/comment-images.js': 'comment-images',
-              'plugins/hide-text-comments.js': 'hide-text-comments',
-              'plugins/theme-import.js': 'theme-import',
-              'plugins/old-fans.js': 'old-fans',
-              'plugins/save-video.js': 'save-video',
-              'plugins/stream-copy.js': 'stream-copy',
+              'plugins/comment-images.js': ('comment-images', 'comments, photos, clipboard, actions'),
+              'plugins/hide-text-comments.js': ('hide-text-comments', 'comments, player'),
+              'plugins/theme-import.js': ('theme-import', 'app, files, network, clipboard, device'),
+              'plugins/old-fans.js': ('old-fans', 'biliRead, biliWrite'),
+              'plugins/save-video.js': ('save-video', 'player, network, photos'),
+              'plugins/stream-copy.js': ('stream-copy', 'player, clipboard'),
           }
-          for rel, plugin_id in ids.items():
+          for rel, (plugin_id, permission) in ids.items():
               p = root / rel
               s = p.read_text(encoding='utf-8')
               if '// @id' not in s:
                   s = re.sub(r'(//\s*@name[^\n]*\n)', r'\1' + f'// @id          {plugin_id}\n', s, count=1)
-                  def bump(m):
-                      parts = m.group(1).split('.')
-                      parts[-1] = str(int(parts[-1]) + 1)
-                      return '// @version     ' + '.'.join(parts)
-                  s = re.sub(r'//\s*@version\s+([0-9.]+)(?=\s|$)', bump, s, count=1)
               if '// @author' not in s:
                   s = s.replace('// ==/LiLite==', '// @author      诺兰Nolan\n// ==/LiLite==', 1)
               if '// @source' not in s:
                   s = s.replace('// ==/LiLite==', '// @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json\n// ==/LiLite==', 1)
+
+              # 旧版插件升级到接口 2.0：补 @versionCode / @permission / @changelog，并递增一次版本。
+              if not re.search(r'//\s*@versionCode\b', s):
+                  def bump(m):
+                      parts = m.group(1).split('.')
+                      parts[-1] = str(int(parts[-1]) + 1)
+                      return '// @version     ' + '.'.join(parts)
+                  s, n = re.subn(r'//\s*@version\s+([0-9]+(?:\.[0-9]+)*)', bump, s, count=1)
+                  if n:
+                      ver = re.search(r'//\s*@version\s+([0-9]+(?:\.[0-9]+)*)', s).group(1)
+                      code = int(''.join(ver.split('.')))
+                      s = re.sub(r'(//\s*@version\s+[^\n]*\n)', r'\1' + f'// @versionCode {code}\n', s, count=1)
+
+              if not re.search(r'//\s*@permission\b', s):
+                  line = f'// @permission  {permission}\n'
+                  if '// @source' in s:
+                      s = s.replace('// @source', line + '// @source', 1)
+                  else:
+                      s = s.replace('// ==/LiLite==', line + '// ==/LiLite==', 1)
+
+              if not re.search(r'//\s*@changelog\b', s):
+                  line = '// @changelog   适配插件接口 2.0：补充权限与版本号\n'
+                  if '// @source' in s:
+                      s = s.replace('// @source', line + '// @source', 1)
+                  else:
+                      s = s.replace('// ==/LiLite==', line + '// ==/LiLite==', 1)
+
               p.write_text(s, encoding='utf-8')
-          p = root / 'plugins/theme-import.js'
-          s = p.read_text(encoding='utf-8')
-          if "lilite.page('批量导入主题'" in s:
-              s = s.replace('// @version     4.19', '// @version     4.20', 1)
-              s = s.replace('// @description 批量导入主题包（每批最多 5 个，逐个选完自动接着弹选择器）或粘贴链接/文本，防内存溢出；支持导出主题包、对照清单查漏', '// @description 主题包管理助手：批量导入（每批最多 5 个，防内存溢出）、粘贴链接/文本导入，支持导出主题包、对照清单查漏', 1)
-              s = s.replace("            '批量导入'\n          )", "            '主题助手'\n          )", 1)
-              s = s.replace("lilite.sheet('批量导入', () => {", "lilite.sheet('主题助手', () => {", 1)
-              s = s.replace("{ header: '批量导入' },", "{ header: '主题助手' },", 1)
-              s = s.replace("blocks.push({ header: '批量导入', note:", "blocks.push({ header: '主题助手', note:", 1)
-              s = s.replace("{ title: '批量导入', action: () => { safeRun(pickFilesOneByOne()) },", "{ title: '导入主题包', action: () => { safeRun(pickFilesOneByOne()) },", 1)
-              s = s.replace("{ header: '批量导入主题' },", "{ header: '主题助手' },", 1)
-              s = s.replace("pageRef = lilite.page('批量导入主题', render, {", "pageRef = lilite.page('主题助手', render, {", 1)
-              p.write_text(s, encoding='utf-8')
+
           src = json.loads((root / 'sources.json').read_text(encoding='utf-8'))
           for item in src:
               item['source'] = (root / 'plugins' / f"{item['slug']}.js").resolve().as_uri()
@@ -64,6 +74,48 @@ jobs:
           PY
           python3 tools/build.py
           git checkout -- sources.json
+
+      - name: Add API 2.0 fields to manifest
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path('.')
+          def fields(rel):
+              text = (root / rel).read_text(encoding='utf-8')
+              m = re.search(r'//\s*==LiLite==(.*?)//\s*==/LiLite==', text, re.S)
+              meta = {}
+              if m:
+                  for line in m.group(1).splitlines():
+                      mm = re.match(r'\s*//\s*@(\w+)\s+(.+?)\s*$', line)
+                      if mm:
+                          key = mm.group(1).lower()
+                          val = mm.group(2).strip()
+                          if key == 'permission' and key in meta:
+                              meta[key] += ', ' + val
+                          else:
+                              meta[key] = val
+              perm = meta.get('permission', '')
+              return {
+                  'versionCode': int(meta.get('versioncode') or 0),
+                  'permission': perm,
+                  'permissions': [x.strip() for x in perm.split(',') if x.strip()],
+              }
+          def enrich(entry):
+              if isinstance(entry, dict) and entry.get('file'):
+                  entry.update(fields(entry['file']))
+              return entry
+          for name in ('plugins.json', 'source.json'):
+              data = json.loads((root / name).read_text(encoding='utf-8'))
+              for e in data.get('plugins', []):
+                  enrich(e)
+              for e in data.get('items', []):
+                  enrich(e)
+              (root / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          index = json.loads((root / 'index.json').read_text(encoding='utf-8'))
+          for e in index:
+              enrich(e)
+          (root / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
 
       - name: Commit generated files
         run: |
