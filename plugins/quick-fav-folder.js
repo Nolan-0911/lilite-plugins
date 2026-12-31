@@ -1,20 +1,21 @@
 // ==LiLite==
 // @name        快捷收藏
 // @id          quick-fav-folder
-// @version     1.2
-// @versionCode 3
-// @description 作用：点收藏直接收藏到指定收藏夹，长按原生收藏按钮更换收藏夹。权限：actions 接管收藏按钮；biliRead/biliWrite 读取收藏夹并操作收藏。风险：会接管收藏按钮，仅操作所选收藏夹；不联网、不上传数据。
+// @version     1.3
+// @versionCode 4
+// @description 作用：长按原生收藏按钮更换快速收藏夹，点按保持原生快速收藏。权限：actions 接管收藏长按；app 修改快速收藏夹设置；biliRead 读取收藏夹列表。风险：会接管长按收藏并修改 App 的快速收藏夹设置，不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        star.fill yellow
-// @permission  actions, biliRead, biliWrite
-// @changelog   1.2 简化插件名称和说明
+// @permission  actions, app, biliRead
+// @changelog   1.3 点按恢复原生收藏，只保留长按更换快速收藏夹
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
 const KEY_ID = 'quickFavFolderId'
 const KEY_TITLE = 'quickFavFolderTitle'
+const NATIVE_KEY = 'detail.quickFolder'
 
-let favBusy = false
+let busy = false
 let pageRef = null
 
 function errText(e) {
@@ -22,7 +23,7 @@ function errText(e) {
   return String(e.message || e || '').slice(0, 200)
 }
 
-function getTarget() {
+function getLocalTarget() {
   let id = ''
   let title = ''
   try {
@@ -32,115 +33,16 @@ function getTarget() {
   return id ? { id: id, title: title || ('收藏夹 ' + id) } : null
 }
 
-function saveTarget(folder) {
+function saveLocalTarget(folder) {
   try {
+    if (!folder || !folder.id) {
+      localStorage.removeItem(KEY_ID)
+      localStorage.removeItem(KEY_TITLE)
+      return
+    }
     localStorage.setItem(KEY_ID, String(folder.id))
     localStorage.setItem(KEY_TITLE, String(folder.title || ''))
   } catch (e) {}
-}
-
-function clearTarget() {
-  try {
-    localStorage.removeItem(KEY_ID)
-    localStorage.removeItem(KEY_TITLE)
-  } catch (e) {}
-}
-
-async function getFolders(video) {
-  let me = null
-  try { me = await lilite.bili.user() } catch (e) {}
-  if (!me || !me.mid) throw new Error('未登录或拿不到账号信息')
-  const params = { up_mid: me.mid, type: 2 }
-  if (video && video.aid) params.rid = video.aid
-  const res = await lilite.bili.get('/x/v3/fav/folder/created/list-all', params)
-  const list = (res && res.data && res.data.list) || []
-  return Array.isArray(list) ? list : []
-}
-
-async function addToFolder(video, folder) {
-  if (!video || !video.aid) throw new Error('没有拿到视频信息')
-  const folders = await getFolders(video)
-  const f = folders.find(x => String(x.id) === String(folder.id))
-  if (!f) throw new Error('收藏夹不存在或已删除')
-  if (f.fav_state) return { added: false, title: f.title || folder.title }
-  await lilite.bili.post('/x/v3/fav/resource/deal', {
-    rid: video.aid,
-    type: 2,
-    add_media_ids: f.id,
-  })
-  return { added: true, title: f.title || folder.title }
-}
-
-async function toggleFolder(video, folder) {
-  if (!video || !video.aid) throw new Error('没有拿到视频信息')
-  const folders = await getFolders(video)
-  const f = folders.find(x => String(x.id) === String(folder.id))
-  if (!f) {
-    const err = new Error('收藏夹不存在或已删除')
-    err.folderMissing = true
-    throw err
-  }
-  const wasFav = !!f.fav_state
-  const data = { rid: video.aid, type: 2 }
-  if (wasFav) data.del_media_ids = f.id
-  else data.add_media_ids = f.id
-  await lilite.bili.post('/x/v3/fav/resource/deal', data)
-  return { added: !wasFav, title: f.title || folder.title }
-}
-
-async function openFolderPicker(opts) {
-  opts = opts || {}
-  let folders = []
-  try {
-    folders = await getFolders(opts.video || null)
-  } catch (e) {
-    try { lilite.toast('读取收藏夹失败：' + errText(e)) } catch (x) {}
-    return
-  }
-  if (!folders.length) {
-    try { lilite.toast('没有找到收藏夹') } catch (e) {}
-    return
-  }
-  const target = getTarget()
-  await lilite.sheet('选择快捷收藏夹', () => {
-    const blocks = [{
-      note: opts.video
-        ? '选好后会设为快捷收藏夹，并立即把当前视频收藏进去；之后点收藏按钮直接使用这个收藏夹。'
-        : '长按收藏按钮可直接更换；平时点收藏会直接使用这个收藏夹，再次点收藏会取消该收藏夹里的收藏。',
-    }]
-    for (const f of folders) {
-      const isCur = target && String(target.id) === String(f.id)
-      blocks.push({
-        title: f.title || ('收藏夹 ' + f.id),
-        subtitle: (Number(f.media_count) || 0) + ' 个视频',
-        value: isCur ? '当前' : (f.fav_state ? '已收藏' : ''),
-        symbol: isCur ? 'star.fill' : 'star',
-        color: 'yellow',
-        action: async () => {
-          if (favBusy) return
-          favBusy = true
-          try {
-            saveTarget({ id: f.id, title: f.title || ('收藏夹 ' + f.id) })
-            try { await lilite.app.back() } catch (e) {}
-            if (opts.video) {
-              const r = await addToFolder(opts.video, f)
-              if (r.added) lilite.toast('已收藏到「' + r.title + '」')
-              else lilite.toast('已在「' + r.title + '」中')
-            } else {
-              lilite.toast('快捷收藏夹已设为「' + (f.title || f.id) + '」')
-            }
-            refreshPage()
-          } catch (e) {
-            try { lilite.toast('操作失败：' + errText(e)) } catch (x) {}
-          } finally {
-            favBusy = false
-          }
-        },
-      })
-    }
-    blocks.push({ button: '取消', action: () => {} })
-    return blocks
-  })
 }
 
 function refreshPage() {
@@ -149,112 +51,216 @@ function refreshPage() {
   } catch (e) {}
 }
 
-lilite.actions.on('favorite', async video => {
-  if (favBusy) {
-    try { lilite.toast('正在处理收藏，请稍候') } catch (e) {}
-    return true
+async function getFolders() {
+  let me = null
+  try { me = await lilite.bili.user() } catch (e) {}
+  if (!me || !me.mid) throw new Error('未登录或拿不到账号信息')
+  const res = await lilite.bili.get('/x/v3/fav/folder/created/list-all', { up_mid: me.mid, type: 2 })
+  const list = (res && res.data && res.data.list) || []
+  return Array.isArray(list) ? list : []
+}
+
+function isQuickFolderSetting(st) {
+  if (!st || !st.key) return false
+  const text = st.key + ' ' + (st.title || '') + ' ' + (st.group || '')
+  return st.key === NATIVE_KEY || /quickFolder|快速收藏夹|快捷收藏夹/.test(text)
+}
+
+async function listQuickFolderSettings() {
+  const found = []
+  const seen = {}
+  const lists = []
+  try { lists.push(await lilite.app.settings.list()) } catch (e) {}
+  for (const kw of ['快速收藏夹', '快速收藏', '收藏夹']) {
+    try { lists.push(await lilite.app.settings.list(kw)) } catch (e) {}
   }
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue
+    for (const st of list) {
+      if (!st || !st.key || seen[st.key] || !isQuickFolderSetting(st)) continue
+      seen[st.key] = 1
+      found.push(st)
+    }
+  }
+  return found
+}
+
+async function readNativeFolderId() {
   try {
-    if (!video || !video.aid) {
-      try { lilite.toast('没有拿到视频信息') } catch (e) {}
-      return true
-    }
-    const target = getTarget()
-    if (!target) {
-      await openFolderPicker({ video: video })
-      return true
-    }
-    favBusy = true
-    try {
-      const r = await toggleFolder(video, target)
-      lilite.toast(r.added ? '已收藏到「' + r.title + '」' : '已从「' + r.title + '」取消收藏')
-    } catch (e) {
-      if (e && e.folderMissing) {
-        clearTarget()
-        try { lilite.toast('快捷收藏夹已不存在，请重新选择') } catch (x) {}
-        favBusy = false
-        await openFolderPicker({ video: video })
+    const st = await lilite.app.settings.get(NATIVE_KEY)
+    if (st && st.value !== undefined && st.value !== null) return String(st.value)
+  } catch (e) {}
+  try {
+    const list = await listQuickFolderSettings()
+    if (list.length) return String(list[0].value || '')
+  } catch (e) {}
+  return null
+}
+
+async function writeNativeFolderId(id) {
+  const text = String(id || '')
+  let lastErr = null
+  try {
+    await lilite.app.settings.set(NATIVE_KEY, text)
+    return true
+  } catch (e) { lastErr = e }
+  try {
+    const list = await listQuickFolderSettings()
+    for (const st of list) {
+      try {
+        await lilite.app.settings.set(st.key, text)
         return true
-      }
-      try { lilite.toast('收藏失败：' + errText(e)) } catch (x) {}
-    } finally {
-      favBusy = false
+      } catch (e) { lastErr = e }
     }
+  } catch (e) { lastErr = e }
+  throw lastErr || new Error('当前版本不支持修改快速收藏夹设置')
+}
+
+async function setQuickFolder(folder) {
+  const id = folder ? String(folder.id || '') : ''
+  const title = folder ? String(folder.title || ('收藏夹 ' + id)) : ''
+  await writeNativeFolderId(id)
+  if (id) saveLocalTarget({ id: id, title: title })
+  else saveLocalTarget(null)
+}
+
+async function openFolderPicker() {
+  let folders = []
+  try {
+    folders = await getFolders()
   } catch (e) {
-    favBusy = false
-    try { lilite.toast('收藏失败：' + errText(e)) } catch (x) {}
+    try { lilite.toast('读取收藏夹失败：' + errText(e)) } catch (x) {}
+    return
   }
-  return true
-})
+  if (!folders.length) {
+    try { lilite.toast('没有找到收藏夹') } catch (e) {}
+    return
+  }
+  let curId = await readNativeFolderId()
+  if (curId === null) {
+    const local = getLocalTarget()
+    curId = local ? local.id : ''
+  }
+  await lilite.sheet('选择快速收藏夹', () => {
+    const blocks = [{
+      note: '选好后会修改原生快速收藏的默认收藏夹；点按收藏保持原生行为，长按收藏按钮可再次更换。',
+    }]
+    for (const f of folders) {
+      const isCur = String(curId) === String(f.id)
+      blocks.push({
+        title: f.title || ('收藏夹 ' + f.id),
+        subtitle: (Number(f.media_count) || 0) + ' 个视频',
+        value: isCur ? '当前' : '',
+        symbol: isCur ? 'star.fill' : 'star',
+        color: 'yellow',
+        action: async () => {
+          if (busy) return
+          busy = true
+          try {
+            await setQuickFolder(f)
+            try { await lilite.app.back() } catch (e) {}
+            lilite.toast('快速收藏夹已设为「' + (f.title || f.id) + '」')
+            refreshPage()
+          } catch (e) {
+            try { lilite.toast('设置失败：' + errText(e)) } catch (x) {}
+          } finally {
+            busy = false
+          }
+        },
+      })
+    }
+    blocks.push({
+      button: '使用首个收藏夹',
+      action: async () => {
+        if (busy) return
+        busy = true
+        try {
+          await setQuickFolder(null)
+          try { await lilite.app.back() } catch (e) {}
+          lilite.toast('已恢复使用首个收藏夹')
+          refreshPage()
+        } catch (e) {
+          try { lilite.toast('设置失败：' + errText(e)) } catch (x) {}
+        } finally {
+          busy = false
+        }
+      },
+    })
+    blocks.push({ button: '取消', action: () => {} })
+    return blocks
+  })
+}
 
 lilite.actions.on('favoriteHold', async video => {
-  if (favBusy) {
-    try { lilite.toast('正在处理收藏，请稍候') } catch (e) {}
+  if (busy) {
+    try { lilite.toast('正在处理，请稍候') } catch (e) {}
     return true
   }
   try {
-    await openFolderPicker({})
+    await openFolderPicker()
   } catch (e) {
     try { lilite.toast('打开收藏夹失败：' + errText(e)) } catch (x) {}
   }
   return true
 })
 
-lilite.menu.favorite('更换快捷收藏夹', () => openFolderPicker({}), { symbol: 'star.fill' })
+lilite.menu.favorite('更换快速收藏夹', () => openFolderPicker(), { symbol: 'star.fill' })
 
-lilite.page('快捷收藏', async () => {
-  const target = getTarget()
+pageRef = lilite.page('快捷收藏', async () => {
+  let folders = []
+  let foldersError = ''
+  try {
+    folders = await getFolders()
+  } catch (e) {
+    foldersError = errText(e)
+  }
+  let curId = await readNativeFolderId()
+  const local = getLocalTarget()
+  if (curId === null) curId = local ? local.id : ''
+  const curFolder = folders.find(f => String(f.id) === String(curId))
+
   const blocks = []
-
   blocks.push({
-    title: target ? target.title : '未设置',
-    subtitle: '当前快捷收藏夹' + (target ? ' · ID ' + target.id : ''),
-    symbol: target ? 'star.fill' : 'star',
+    title: curId ? (curFolder ? curFolder.title : (local && local.id === curId ? local.title : '收藏夹 ' + curId)) : '使用首个收藏夹',
+    subtitle: '当前快速收藏夹',
+    symbol: curId ? 'star.fill' : 'star',
     color: 'yellow',
   })
   blocks.push({
     header: '快捷收藏',
-    note: target
-      ? '点视频页收藏按钮会直接收藏到「' + target.title + '」；长按收藏按钮可更换收藏夹。'
-      : '还没有设置。点视频页收藏按钮时会先让你选择收藏夹，也可以长按收藏按钮直接更换。',
+    note: '点按收藏保持原生快速收藏；长按收藏按钮可更换快速收藏夹。',
   })
   blocks.push({
     buttons: [
-      { title: '更换收藏夹', action: () => openFolderPicker({}), primary: true, symbol: 'star' },
+      { title: '更换收藏夹', action: () => openFolderPicker(), primary: true, symbol: 'star' },
     ],
   })
-  if (target) {
-    blocks.push({
-      buttons: [
-        { title: '清除快捷收藏夹', action: () => { clearTarget(); lilite.toast('已清除'); refreshPage() }, destructive: true, symbol: 'trash' },
-      ],
-    })
-  }
 
-  let folders = []
-  try {
-    folders = await getFolders(null)
-  } catch (e) {
-    blocks.push({ header: '我的收藏夹', note: '读取失败：' + errText(e) })
-    return blocks
-  }
-  blocks.push({ header: '我的收藏夹', note: '点一下设为快捷收藏夹' })
+  blocks.push({ header: '我的收藏夹', note: foldersError ? '读取失败：' + foldersError : '点一下设为快速收藏夹' })
   if (!folders.length) {
-    blocks.push({ empty: '没有找到收藏夹', symbol: 'star' })
+    if (!foldersError) blocks.push({ empty: '没有找到收藏夹', symbol: 'star' })
     return blocks
   }
   for (const f of folders) {
-    const isCur = target && String(target.id) === String(f.id)
+    const isCur = String(curId) === String(f.id)
     blocks.push({
       title: f.title || ('收藏夹 ' + f.id),
       subtitle: (Number(f.media_count) || 0) + ' 个视频',
       value: isCur ? '当前' : '',
       symbol: isCur ? 'star.fill' : 'star',
       color: 'yellow',
-      action: () => {
-        saveTarget({ id: f.id, title: f.title || ('收藏夹 ' + f.id) })
-        try { lilite.toast('快捷收藏夹已设为「' + (f.title || f.id) + '」') } catch (e) {}
-        refreshPage()
+      action: async () => {
+        if (busy) return
+        busy = true
+        try {
+          await setQuickFolder(f)
+          try { lilite.toast('快速收藏夹已设为「' + (f.title || f.id) + '」') } catch (e) {}
+          refreshPage()
+        } catch (e) {
+          try { lilite.toast('设置失败：' + errText(e)) } catch (x) {}
+        } finally {
+          busy = false
+        }
       },
     })
   }
