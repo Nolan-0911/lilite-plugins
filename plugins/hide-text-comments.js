@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.15
-// @versionCode 115
-// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；评论区顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。
+// @version     1.16
+// @versionCode 116
+// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        text.bubble pink
 // @permission  comments, player, ui
-// @changelog   1.15 提示补充刷新后生效
+// @changelog   1.16 动态详情页也显示只看图评入口
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -24,7 +24,7 @@ const hasPics = c => {
 
 let commentMap = null
 let playerBtn = null
-let commentBar = null
+let commentBars = []
 
 function applyCommentFilter() {
   if (s.on) {
@@ -42,7 +42,9 @@ function applyCommentFilter() {
 
 function refreshUI() {
   if (playerBtn && typeof playerBtn.update === 'function') playerBtn.update({ active: s.on })
-  if (commentBar && typeof commentBar.refresh === 'function') commentBar.refresh()
+  for (const bar of commentBars) {
+    if (bar && typeof bar.refresh === 'function') bar.refresh()
+  }
 }
 
 function setFilter(on, toastText) {
@@ -94,8 +96,8 @@ playerBtn = lilite.player.button('只看图评', () => {
   showNotice(s.on ? '已开启只看图评，评论区只显示带图评论' : '已关闭只看图评')
 }, { symbol: 'eye.slash', active: s.on })
 
-// 评论区顶部固定入口：开启时提示可恢复全部评论，未开启时也可一键开启
-commentBar = lilite.ui.insert('video.comments.top', () => {
+// 固定入口：开启时提示可恢复全部评论，未开启时也可一键开启
+function renderCommentBar() {
   if (s.on) {
     return [{
       title: '只看图评',
@@ -118,7 +120,13 @@ commentBar = lilite.ui.insert('video.comments.top', () => {
       setFilter(true, '已开启只看图评，评论区只显示带图评论')
     },
   }]
-})
+}
+
+// 视频评论区顶部 + 动态详情页顶部（API 暂无动态评论区顶部槽位）
+commentBars = [
+  lilite.ui.insert('video.comments.top', renderCommentBar),
+  lilite.ui.insert('dynamic.top', renderCommentBar),
+]
 
 // 启动时按已保存的开关状态应用筛选
 applyCommentFilter()
