@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.29
-// @versionCode 429
+// @version     4.30
+// @versionCode 430
 // @description 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files
-// @changelog   4.29 分批计算 zip 校验避免大批量导出超时
+// @changelog   4.30 流式写入 zip，避免大文件一次性写入导致内存不足
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -139,48 +139,43 @@ function safeZipName(name, used) {
   return out
 }
 
-async function buildZip(files) {
-  const enc = new TextEncoder()
-  const parts = []
-  const central = []
-  let offset = 0
+const U16 = v => [v & 255, (v >>> 8) & 255]
+const U32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]
+
+function zipTimeDate() {
   const now = new Date()
-  const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() / 2) & 31)
-  const dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31)
-  const u16 = (v) => [v & 255, (v >>> 8) & 255]
-  const u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]
-  for (const f of files) {
-    const nameBytes = enc.encode(f.name)
-    const data = f.data
-    const crc = await crc32(data)
-    const local = new Uint8Array([
-      ...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dosTime), ...u16(dosDate),
-      ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameBytes.length), ...u16(0),
-    ])
-    parts.push(local, nameBytes, data)
-    central.push({ nameBytes, data, crc, offset })
-    offset += 30 + nameBytes.length + data.length
+  return {
+    time: ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() / 2) & 31),
+    date: (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31),
   }
-  const cdParts = []
-  let cdSize = 0
-  for (const c of central) {
-    const h = new Uint8Array([
-      ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dosTime), ...u16(dosDate),
-      ...u32(c.crc), ...u32(c.data.length), ...u32(c.data.length), ...u16(c.nameBytes.length), ...u16(0),
-      ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(c.offset),
-    ])
-    cdParts.push(h, c.nameBytes)
-    cdSize += 46 + c.nameBytes.length
-  }
-  const eocd = new Uint8Array([
-    ...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(central.length), ...u16(central.length),
-    ...u32(cdSize), ...u32(offset), ...u16(0),
+}
+
+function localHeader(nameBytes, crc, size, time, date) {
+  return new Uint8Array([
+    ...U32(0x04034b50), ...U16(20), ...U16(0x0800), ...U16(0), ...U16(time), ...U16(date),
+    ...U32(crc), ...U32(size), ...U32(size), ...U16(nameBytes.length), ...U16(0),
   ])
-  const all = [...parts, ...cdParts, eocd]
-  const total = all.reduce((n, a) => n + a.length, 0)
-  const out = new Uint8Array(total)
-  let pos = 0
-  for (const a of all) { out.set(a, pos); pos += a.length }
+}
+
+function centralHeader(nameBytes, crc, size, offset, time, date) {
+  return new Uint8Array([
+    ...U32(0x02014b50), ...U16(20), ...U16(20), ...U16(0x0800), ...U16(0), ...U16(time), ...U16(date),
+    ...U32(crc), ...U32(size), ...U32(size), ...U16(nameBytes.length), ...U16(0),
+    ...U16(0), ...U16(0), ...U16(0), ...U32(0), ...U32(offset),
+  ])
+}
+
+function eocdBlock(count, cdSize, cdOffset) {
+  return new Uint8Array([
+    ...U32(0x06054b50), ...U16(0), ...U16(0), ...U16(count), ...U16(count),
+    ...U32(cdSize), ...U32(cdOffset), ...U16(0),
+  ])
+}
+
+function joinBytes(a, b) {
+  const out = new Uint8Array(a.length + b.length)
+  out.set(a, 0)
+  out.set(b, a.length)
   return out
 }
 
@@ -207,10 +202,24 @@ async function exportAllThemes() {
     const p2 = n => String(n).padStart(2, '0')
     const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`
     const fileName = `主题合集_${stamp}.zip`
-    const entries = []
+    const enc = new TextEncoder()
+    const { time, date } = zipTimeDate()
+    const central = []
     const usedNames = new Set()
+    let started = false
+    let offset = 0
     let fail = 0
     let firstErr = ''
+
+    const writePiece = async (bytes) => {
+      if (!started) {
+        await lilite.files.write(fileName, bytes)
+        started = true
+      } else {
+        await lilite.files.append(fileName, bytes)
+      }
+    }
+
     for (let i = 0; i < list.length; i++) {
       if (cancelRequested) break
       const t = list[i]
@@ -222,10 +231,20 @@ async function exportAllThemes() {
         if (!info || !info.path) throw new Error('导出接口未返回文件路径')
         tmp = info.path
         const bytes = await readThemeBytes(info)
-        entries.push({
-          name: safeZipName(t.name || t.id, usedNames),
-          data: bytes,
-        })
+        const nameBytes = enc.encode(safeZipName(t.name || t.id, usedNames))
+        const crc = await crc32(bytes)
+        const header = localHeader(nameBytes, crc, bytes.length, time, date)
+        await writePiece(joinBytes(header, nameBytes))
+        const CHUNK = 512 * 1024
+        for (let pos = 0; pos < bytes.length; pos += CHUNK) {
+          const part = bytes.slice(pos, Math.min(bytes.length, pos + CHUNK))
+          await writePiece(part)
+          if (cancelRequested) break
+        }
+        if (!cancelRequested) {
+          central.push({ nameBytes, crc, size: bytes.length, offset })
+          offset += header.length + nameBytes.length + bytes.length
+        }
       } catch (e) {
         fail++
         if (!firstErr) firstErr = errText(e)
@@ -234,20 +253,29 @@ async function exportAllThemes() {
       }
     }
     if (cancelRequested) {
+      if (started) await removeTmp(fileName)
       finishExport()
       lilite.toast('已取消导出')
       return
     }
-    if (!entries.length) {
+    if (!central.length) {
+      if (started) await removeTmp(fileName)
       finishExport()
       lilite.toast('导出失败：' + (firstErr || '没有导出任何主题'))
       return
     }
-    const zipBytes = await buildZip(entries)
-    await lilite.files.write(fileName, zipBytes)
+    const cdStart = offset
+    let cdSize = 0
+    for (const c of central) {
+      const h = centralHeader(c.nameBytes, c.crc, c.size, c.offset, time, date)
+      await writePiece(h)
+      await writePiece(c.nameBytes)
+      cdSize += h.length + c.nameBytes.length
+    }
+    await writePiece(eocdBlock(central.length, cdSize, cdStart))
     progress = { done: list.length, total: list.length, label: '导出完成' }
     finishExport()
-    lilite.toast(fail ? `已导出 ${entries.length} 个主题（${fail} 个失败）` : `已导出 ${entries.length} 个主题`)
+    lilite.toast(fail ? `已导出 ${central.length} 个主题（${fail} 个失败）` : `已导出 ${central.length} 个主题`)
     await lilite.files.share(fileName, fileName)
     return
   } catch (e) {
