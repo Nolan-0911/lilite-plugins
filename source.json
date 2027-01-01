@@ -5,7 +5,7 @@
   "title": "诺兰的轻哩插件源",
   "description": "轻哩 LiLite 自用插件合集，由诺兰Nolan维护，支持添加源检查更新",
   "version": 1,
-  "updatedAt": "2026-12-31T03:15:40Z",
+  "updatedAt": "2027-01-01T00:04:31Z",
   "count": 6,
   "sourceUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json",
   "plugins": [
@@ -46,8 +46,8 @@
       "slug": "hide-text-comments",
       "name": "只看图评",
       "title": "只看图评",
-      "version": "1.11",
-      "description": "作用：播放页「更多」一键开关，评论区只显示带图评论，隐藏全部纯文字评论（含置顶）。权限：comments 读取评论是否带图并隐藏纯文字评论；player 在播放页注册开关按钮。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。",
+      "version": "1.12",
+      "description": "作用：播放页「更多」一键开关，评论区只显示带图评论，并在评论区顶部固定显示隐藏提示和「显示」按钮；隐藏全部纯文字评论（含置顶）。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入固定提示条。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。",
       "author": "诺兰Nolan",
       "icon": "text.bubble pink",
       "fileName": "hide-text-comments.js",
@@ -60,15 +60,16 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "2e8e2cc0de41bc65f80d99cc516453cc66e8e0776f065aa8baab3c79ceb4fb42",
-      "size": 2395,
-      "updatedAt": "2026-12-31T01:56:19Z",
+      "sha256": "b2645caf24db4672951172cbc571066535a0b5d81162fb1100d131702d4eb735",
+      "size": 3556,
+      "updatedAt": "2027-01-01T00:04:31Z",
       "order": 1,
-      "versionCode": 111,
-      "permission": "comments, player",
+      "versionCode": 112,
+      "permission": "comments, player, ui",
       "permissions": [
         "comments",
-        "player"
+        "player",
+        "ui"
       ]
     },
     {
@@ -231,8 +232,8 @@
       "slug": "hide-text-comments",
       "name": "只看图评",
       "title": "只看图评",
-      "version": "1.11",
-      "description": "作用：播放页「更多」一键开关，评论区只显示带图评论，隐藏全部纯文字评论（含置顶）。权限：comments 读取评论是否带图并隐藏纯文字评论；player 在播放页注册开关按钮。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。",
+      "version": "1.12",
+      "description": "作用：播放页「更多」一键开关，评论区只显示带图评论，并在评论区顶部固定显示隐藏提示和「显示」按钮；隐藏全部纯文字评论（含置顶）。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入固定提示条。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。",
       "author": "诺兰Nolan",
       "icon": "text.bubble pink",
       "fileName": "hide-text-comments.js",
@@ -245,15 +246,16 @@
       "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
       "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
       "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-      "sha256": "2e8e2cc0de41bc65f80d99cc516453cc66e8e0776f065aa8baab3c79ceb4fb42",
-      "size": 2395,
-      "updatedAt": "2026-12-31T01:56:19Z",
+      "sha256": "b2645caf24db4672951172cbc571066535a0b5d81162fb1100d131702d4eb735",
+      "size": 3556,
+      "updatedAt": "2027-01-01T00:04:31Z",
       "order": 1,
-      "versionCode": 111,
-      "permission": "comments, player",
+      "versionCode": 112,
+      "permission": "comments, player, ui",
       "permissions": [
         "comments",
-        "player"
+        "player",
+        "ui"
       ]
     },
     {
