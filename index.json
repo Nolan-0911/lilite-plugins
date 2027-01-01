@@ -36,8 +36,8 @@
     "slug": "hide-text-comments",
     "name": "只看图评",
     "title": "只看图评",
-    "version": "1.16",
-    "description": "作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。",
+    "version": "1.17",
+    "description": "作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：rewrite 在评论接口返回时先过滤掉纯文字评论，避免触发原生“隐藏/显示”后滤镜失效；comments 兜底隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机评论显示，不删除、不发评论、不联网、不上传数据。",
     "author": "诺兰Nolan",
     "icon": "text.bubble pink",
     "fileName": "hide-text-comments.js",
@@ -50,16 +50,17 @@
     "rawUrl": "https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js",
     "cdnUrl": "https://cdn.jsdelivr.net/gh/Nolan-0911/lilite-plugins@main/plugins/hide-text-comments.js",
     "pageUrl": "https://Nolan-0911.github.io/lilite-plugins/plugins/hide-text-comments.js",
-    "sha256": "3ac5919e8c8ed44be55a474a65348e1a604703eaf4cff2fffd49c8f3f8ac3426",
-    "size": 4071,
-    "updatedAt": "2027-01-01T00:41:05Z",
+    "sha256": "afd0c89336e7dabb26f9474737baad6321b93100950458b32f86f6e13aa5c44a",
+    "size": 5755,
+    "updatedAt": "2027-01-01T05:21:47Z",
     "order": 1,
-    "versionCode": 116,
-    "permission": "comments, player, ui",
+    "versionCode": 117,
+    "permission": "comments, player, ui, rewrite",
     "permissions": [
       "comments",
       "player",
-      "ui"
+      "ui",
+      "rewrite"
     ]
   },
   {
