@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.12
-// @versionCode 112
-// @description 作用：播放页「更多」一键开关，评论区只显示带图评论，并在评论区顶部固定显示隐藏提示和「显示」按钮；隐藏全部纯文字评论（含置顶）。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入固定提示条。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。
+// @version     1.13
+// @versionCode 113
+// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；评论区顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        text.bubble pink
 // @permission  comments, player, ui
-// @changelog   1.12 评论区固定显示隐藏提示和显示按钮
+// @changelog   1.13 未开启时也显示只看图评入口
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -94,17 +94,28 @@ playerBtn = lilite.player.button('只看图评', () => {
   showNotice(s.on ? '已开启只看图评，评论区只显示带图评论' : '已关闭只看图评')
 }, { symbol: 'eye.slash', active: s.on })
 
-// 评论区顶部固定提示：即使还有图评也一直显示，方便随时恢复全部评论
+// 评论区顶部固定入口：开启时提示可恢复全部评论，未开启时也可一键开启
 commentBar = lilite.ui.insert('video.comments.top', () => {
-  if (!s.on) return []
+  if (s.on) {
+    return [{
+      title: '评论被插件「只看图评」隐藏',
+      subtitle: '仅显示带图评论',
+      value: '显示',
+      symbol: 'text.bubble.fill',
+      color: 'pink',
+      action: () => {
+        setFilter(false, '已显示全部评论')
+      },
+    }]
+  }
   return [{
-    title: '评论被插件「只看图评」隐藏',
-    subtitle: '仅显示带图评论',
-    value: '显示',
-    symbol: 'text.bubble.fill',
+    title: '只看图评未开启',
+    subtitle: '当前显示全部评论',
+    value: '开启',
+    symbol: 'text.bubble',
     color: 'pink',
     action: () => {
-      setFilter(false, '已显示全部评论')
+      setFilter(true, '已开启只看图评，评论区只显示带图评论')
     },
   }]
 })
