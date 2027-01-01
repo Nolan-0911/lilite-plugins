@@ -99,7 +99,7 @@ commentBar = lilite.ui.insert('video.comments.top', () => {
   if (s.on) {
     return [{
       title: '只看图评',
-      subtitle: '已开启，仅显示带图评论 · 刷新后生效',
+      subtitle: '已开启，仅显示带图评论（刷新后生效）',
       value: '关闭',
       symbol: 'text.bubble.fill',
       color: 'pink',
@@ -110,7 +110,7 @@ commentBar = lilite.ui.insert('video.comments.top', () => {
   }
   return [{
     title: '只看图评',
-    subtitle: '未开启，显示全部评论 · 刷新后生效',
+    subtitle: '未开启，显示全部评论（刷新后生效）',
     value: '开启',
     symbol: 'text.bubble',
     color: 'pink',
