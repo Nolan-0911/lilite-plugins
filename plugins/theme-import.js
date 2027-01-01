@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.25
-// @versionCode 425
+// @version     4.26
+// @versionCode 426
 // @description 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files
-// @changelog   4.25 仅保留导出，移除导入；提示导入请走 App 自带渠道批量导入压缩包
+// @changelog   4.26 修复批量导出失败，改为一次性写入并显示具体失败原因
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -100,11 +100,9 @@ async function exportAllThemes() {
     const p2 = n => String(n).padStart(2, '0')
     const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`
     const fileName = `主题合集_${stamp}.json`
-    const path = 'theme_export/' + fileName
-    // 逐项追加写入，避免把所有主题内容同时堆在内存里
-    await lilite.files.write(path, `{"format":"lilite-theme-bundle","version":1,"exportedAt":${d.getTime()},"themes":[`)
-    let count = 0
+    const entries = []
     let fail = 0
+    let firstErr = ''
     for (let i = 0; i < list.length; i++) {
       if (cancelRequested) break
       const t = list[i]
@@ -113,36 +111,46 @@ async function exportAllThemes() {
       let tmp = ''
       try {
         const info = await lilite.app.themes.export(t.id)
-        if (!info || !info.path) { fail++; continue }
+        if (!info || !info.path) throw new Error('导出接口未返回文件路径')
         tmp = info.path
         const content = await lilite.files.read(info.path, 'text')
-        if (typeof content !== 'string') { fail++; continue }
-        const entry = JSON.stringify({
+        if (typeof content !== 'string') throw new Error('读取导出的主题文件失败')
+        entries.push({
           id: t.id || '',
           name: t.name || '',
           accent: t.accent || '',
           fileName: info.name || '',
           content,
         })
-        await lilite.files.append(path, (count > 0 ? ',' : '') + entry)
-        count++
       } catch (e) {
         fail++
+        if (!firstErr) firstErr = errText(e)
       } finally {
         if (tmp) await removeTmp(tmp)
       }
     }
-    if (cancelRequested || !count) {
-      await removeTmp(path)
+    if (cancelRequested) {
       finishExport()
-      lilite.toast(cancelRequested ? '已取消导出' : '导出失败：没有导出任何主题')
+      lilite.toast('已取消导出')
       return
     }
-    await lilite.files.append(path, `],"count":${count}}`)
+    if (!entries.length) {
+      finishExport()
+      lilite.toast('导出失败：' + (firstErr || '没有导出任何主题'))
+      return
+    }
+    const data = JSON.stringify({
+      format: 'lilite-theme-bundle',
+      version: 1,
+      exportedAt: d.getTime(),
+      count: entries.length,
+      themes: entries,
+    })
+    await lilite.files.write(fileName, data)
     progress = { done: list.length, total: list.length, label: '导出完成' }
     finishExport()
-    lilite.toast(fail ? `已导出 ${count} 个主题（${fail} 个失败）` : `已导出 ${count} 个主题`)
-    await lilite.files.share(path, fileName)
+    lilite.toast(fail ? `已导出 ${entries.length} 个主题（${fail} 个失败）` : `已导出 ${entries.length} 个主题`)
+    await lilite.files.share(fileName, fileName)
     return
   } catch (e) {
     finishExport()
