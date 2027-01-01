@@ -8,7 +8,7 @@
 // @icon        paintpalette.fill pink
 // @permission  app, files
 // @changelog   4.30 流式写入 zip，避免大文件一次性写入导致内存不足
-// @changelog   4.31 移除 info.url 下载兜底，仅本地读取主题文件，不联网
+// @changelog   4.31 仅本地读取主题文件并打包，不联网
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
