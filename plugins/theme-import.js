@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.28
-// @versionCode 428
+// @version     4.29
+// @versionCode 429
 // @description 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files
-// @changelog   4.28 打包导出改为生成 zip（内含各主题 .lilitheme）
+// @changelog   4.29 分批计算 zip 校验避免大批量导出超时
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -113,9 +113,19 @@ const CRC_TABLE = (() => {
   return t
 })()
 
-function crc32(u8) {
+const tick = () => new Promise(resolve => setTimeout(resolve, 0))
+
+// 分块计算 CRC32，并在块间让出事件循环，避免主题较大时同步循环超时
+async function crc32(u8) {
   let c = 0xFFFFFFFF
-  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8)
+  const CHUNK = 128 * 1024
+  for (let start = 0; start < u8.length; start += CHUNK) {
+    const end = Math.min(u8.length, start + CHUNK)
+    for (let i = start; i < end; i++) {
+      c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8)
+    }
+    if (end < u8.length) await tick()
+  }
   return (c ^ 0xFFFFFFFF) >>> 0
 }
 
@@ -129,7 +139,7 @@ function safeZipName(name, used) {
   return out
 }
 
-function buildZip(files) {
+async function buildZip(files) {
   const enc = new TextEncoder()
   const parts = []
   const central = []
@@ -142,7 +152,7 @@ function buildZip(files) {
   for (const f of files) {
     const nameBytes = enc.encode(f.name)
     const data = f.data
-    const crc = crc32(data)
+    const crc = await crc32(data)
     const local = new Uint8Array([
       ...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dosTime), ...u16(dosDate),
       ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameBytes.length), ...u16(0),
@@ -233,7 +243,7 @@ async function exportAllThemes() {
       lilite.toast('导出失败：' + (firstErr || '没有导出任何主题'))
       return
     }
-    const zipBytes = buildZip(entries)
+    const zipBytes = await buildZip(entries)
     await lilite.files.write(fileName, zipBytes)
     progress = { done: list.length, total: list.length, label: '导出完成' }
     finishExport()
