@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.14
-// @versionCode 114
-// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；评论区顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，不删除、不发评论、不联网、不上传数据。
+// @version     1.15
+// @versionCode 115
+// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；评论区顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        text.bubble pink
 // @permission  comments, player, ui
-// @changelog   1.14 简化评论区入口文案
+// @changelog   1.15 提示补充刷新后生效
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -99,7 +99,7 @@ commentBar = lilite.ui.insert('video.comments.top', () => {
   if (s.on) {
     return [{
       title: '只看图评',
-      subtitle: '已开启，仅显示带图评论',
+      subtitle: '已开启，仅显示带图评论 · 刷新后生效',
       value: '关闭',
       symbol: 'text.bubble.fill',
       color: 'pink',
@@ -110,7 +110,7 @@ commentBar = lilite.ui.insert('video.comments.top', () => {
   }
   return [{
     title: '只看图评',
-    subtitle: '未开启，显示全部评论',
+    subtitle: '未开启，显示全部评论 · 刷新后生效',
     value: '开启',
     symbol: 'text.bubble',
     color: 'pink',
