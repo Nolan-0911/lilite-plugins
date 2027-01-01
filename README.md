@@ -6,7 +6,7 @@
 
 | 插件 | 版本 | 说明 | 直链 |
 | --- | --- | --- | --- |
-| 存评论图 | 4.32 | 作用：评论区保存全部原图到相册，可按「UP主 - oid - 编号 - 序号」命名，也可拷图到剪贴板。权限：comments 读评论配图；photos 写相册；clipboard 写剪贴板；actions 改原生保存的相簿和文件名。风险：仅本机处理，不联网、不上传、不读 Cookie；会写相册/剪贴板，发布确认可能提示接管按钮，实际不操作点赞收藏分享。 | [comment-images.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/comment-images.js) |
+| 存评论图 | 4.33 | 作用：接管 App 原生保存评论图片时的重命名，按「UP主 - oid - 编号 - 序号」命名；oid 在视频评论对应 AV 号，在动态评论对应动态 id，编号为评论 rpid。权限：comments 读取评论作者、oid、rpid 和配图；actions 接管原生保存图片的文件名。风险：仅修改保存到相册时的文件名，不联网、不上传、不读 Cookie、不保存或复制图片。 | [comment-images.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/comment-images.js) |
 | 只看图评 | 1.16 | 作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。 | [hide-text-comments.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/hide-text-comments.js) |
 | 主题助手 | 4.31 | 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅本地读取已导出的主题文件并打包分享，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。 | [theme-import.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/theme-import.js) |
 | 成为老粉 | 1.9 | 作用：在 UP 主页菜单或插件页输入 UID/空间/视频链接，确认后投 3 枚硬币加入老粉计划并自动特别关注。权限：biliRead 查 UP 信息、粉丝数和视频作者；biliWrite 调用投币加入接口。风险：成功会消耗 3 枚硬币并改关注关系，取关后身份失效、硬币不退，最多加入 100 个 UP；加入失败不消耗硬币；不导出 Cookie、不上传数据。不保证成为老粉，以B站官方为准 | [old-fans.js](https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins/old-fans.js) |
