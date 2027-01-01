@@ -1,13 +1,14 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.30
-// @versionCode 430
-// @description 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。
+// @version     4.31
+// @versionCode 431
+// @description 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅本地读取已导出的主题文件并打包分享，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files
 // @changelog   4.30 流式写入 zip，避免大文件一次性写入导致内存不足
+// @changelog   4.31 移除 info.url 下载兜底，仅本地读取主题文件，不联网
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -90,16 +91,6 @@ async function readThemeBytes(info) {
       last = mode + ':' + Object.prototype.toString.call(b)
     } catch (e) { last = mode + '错误:' + errText(e) }
   }
-  try {
-    if (info.url) {
-      const f = await lilite.download(info.url, { to: 'files', name: 'theme_tmp.lilitheme' })
-      if (f && f.path) {
-        const b = await lilite.files.read(f.path, 'bytes')
-        if (b instanceof ArrayBuffer) return new Uint8Array(b)
-        if (b && b.buffer instanceof ArrayBuffer) return new Uint8Array(b.buffer, b.byteOffset || 0, b.byteLength)
-      }
-    }
-  } catch (e) { last += ' 下载错误:' + errText(e) }
   throw new Error('读取主题文件失败 ' + p + ' ' + last)
 }
 
