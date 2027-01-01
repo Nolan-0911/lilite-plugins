@@ -1,21 +1,18 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.19
-// @versionCode 119
-// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机评论显示，不删除、不发评论、不联网、不上传数据；为避开 App 原生“隐藏/显示”提示导致开关失效，每批评论会保留一条非置顶纯文字评论作为兜底。
+// @version     1.16
+// @versionCode 116
+// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        text.bubble pink
 // @permission  comments, player, ui
 // @changelog   1.16 动态详情页也显示只看图评入口
-// @changelog   1.17 在评论接口返回前过滤纯文字评论，修复点击原生“显示”后开关失效
-// @changelog   1.18 移除 comments.map 隐藏，避免触发原生“隐藏/显示”提示
-// @changelog   1.19 恢复 comments.map 过滤；每批保留一条非置顶纯文字评论，避免 App 弹出原生隐藏提示后开关失效
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
 const s = lilite.settings({
-  on: { title: '只看图评', default: false, description: '打开后评论区只显示带图片的评论（每批会保留一条非置顶纯文字评论，避免触发 App 原生隐藏提示）' },
+  on: { title: '只看图评', default: false, description: '打开后评论区只显示带图片的评论（置顶的纯文字评论也一并隐藏）' },
 })
 
 const hasPics = c => {
@@ -29,49 +26,17 @@ let commentMap = null
 let playerBtn = null
 let commentBars = []
 
-// 记录当前这一批评论里保留的“锚点”评论，防止把整批评论全部隐藏后
-// App 弹出原生“评论被插件隐藏 显示”；一旦点了“显示”，插件滤镜会被强制放行且刷新也失效。
-let anchorOid = ''
-let anchorAt = 0
-let anchorRpid = 0
-
-function isAnchor(c) {
-  const now = Date.now()
-  const oid = String(c.oid || '')
-  if (oid !== anchorOid || now - anchorAt > 800) {
-    anchorOid = oid
-    anchorAt = now
-    anchorRpid = 0
-  } else {
-    anchorAt = now
-  }
-  if (!anchorRpid) {
-    anchorRpid = c.rpid
-    return true
-  }
-  return anchorRpid === c.rpid
-}
-
 function applyCommentFilter() {
   if (s.on) {
     if (!commentMap) {
-      anchorOid = ''
-      anchorAt = 0
-      anchorRpid = 0
       commentMap = lilite.comments.map(c => {
         if (!s.on) return
-        if (hasPics(c)) return
-        // 置顶纯文字评论仍隐藏（保留置顶会触发长按菜单重复）；每批留一条普通纯文字评论兜底
-        if (!c.isReply && !c.pinned && isAnchor(c)) return
-        return false
+        if (!hasPics(c)) return false
       })
     }
   } else if (commentMap) {
     commentMap.remove()
     commentMap = null
-    anchorOid = ''
-    anchorAt = 0
-    anchorRpid = 0
   }
 }
 
