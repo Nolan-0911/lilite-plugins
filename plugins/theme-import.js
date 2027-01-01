@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.26
-// @versionCode 426
+// @version     4.27
+// @versionCode 427
 // @description 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files
-// @changelog   4.26 修复批量导出失败，改为一次性写入并显示具体失败原因
+// @changelog   4.27 兼容不同方式读取导出的主题文件
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -77,6 +77,39 @@ async function exportTheme(t) {
   }
 }
 
+
+async function decodeThemeContent(info) {
+  const p = info.path
+  let last = 'null'
+  try {
+    const t = await lilite.files.read(p, 'text')
+    if (typeof t === 'string' && t.length) return t
+    last = 'text:' + Object.prototype.toString.call(t) + '(' + (t && t.length || 0) + ')'
+  } catch (e) { last = 'text错误:' + errText(e) }
+  try {
+    const b = await lilite.files.read(p, 'bytes')
+    if (b instanceof ArrayBuffer) return new TextDecoder().decode(new Uint8Array(b))
+    if (b && b.buffer instanceof ArrayBuffer) return new TextDecoder().decode(new Uint8Array(b.buffer, b.byteOffset || 0, b.byteLength))
+    if (b && typeof b.text === 'function') return await b.text()
+    last = 'bytes:' + Object.prototype.toString.call(b)
+  } catch (e) { last = 'bytes错误:' + errText(e) }
+  try {
+    const j = await lilite.files.read(p, 'json')
+    if (j != null) return JSON.stringify(j)
+    last = 'json:null'
+  } catch (e) { last = 'json错误:' + errText(e) }
+  try {
+    if (info.url) {
+      const f = await lilite.download(info.url, { to: 'files', name: info.name || 'theme_tmp.json' })
+      if (f && f.path) {
+        const t = await lilite.files.read(f.path, 'text')
+        if (typeof t === 'string' && t.length) return t
+      }
+    }
+  } catch (e) { last += ' 下载错误:' + errText(e) }
+  throw new Error('读取主题文件失败 ' + p + ' ' + last)
+}
+
 async function exportAllThemes() {
   try {
     if (busy) {
@@ -113,8 +146,7 @@ async function exportAllThemes() {
         const info = await lilite.app.themes.export(t.id)
         if (!info || !info.path) throw new Error('导出接口未返回文件路径')
         tmp = info.path
-        const content = await lilite.files.read(info.path, 'text')
-        if (typeof content !== 'string') throw new Error('读取导出的主题文件失败')
+        const content = await decodeThemeContent(info)
         entries.push({
           id: t.id || '',
           name: t.name || '',
