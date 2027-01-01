@@ -1,13 +1,14 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.16
-// @versionCode 116
-// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。
+// @version     1.17
+// @versionCode 117
+// @description 作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：rewrite 在评论接口返回时先过滤掉纯文字评论，避免触发原生“隐藏/显示”后滤镜失效；comments 兜底隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机评论显示，不删除、不发评论、不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        text.bubble pink
-// @permission  comments, player, ui
+// @permission  comments, player, ui, rewrite
 // @changelog   1.16 动态详情页也显示只看图评入口
+// @changelog   1.17 在评论接口返回前过滤纯文字评论，修复点击原生“显示”后开关失效
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -25,6 +26,43 @@ const hasPics = c => {
 let commentMap = null
 let playerBtn = null
 let commentBars = []
+
+const hasRawPics = reply => {
+  const content = reply && reply.content
+  const pics = content && content.pictures
+  return Array.isArray(pics) && pics.length > 0
+}
+
+const pruneRawReplies = list => {
+  if (!Array.isArray(list)) return list
+  return list.filter(reply => {
+    if (!reply) return false
+    if (Array.isArray(reply.replies)) reply.replies = pruneRawReplies(reply.replies)
+    return hasRawPics(reply)
+  })
+}
+
+// 在评论数据进入 App 前就过滤纯文字评论，避免 App 因“全部评论被插件隐藏”弹出原生“显示”
+// 按钮；点过该按钮后 App 会强制显示被隐藏的评论，导致插件开关和刷新都失效。
+lilite.api.response(
+  /^\/x\/v2\/reply(?:\/(?:main|reply|wbi\/main|wbi\/reply))?$/,
+  json => {
+    if (!s.on || !json || !json.data || typeof json.data !== 'object') return
+    const data = json.data
+    if (Array.isArray(data.replies)) data.replies = pruneRawReplies(data.replies)
+    if (Array.isArray(data.top_replies)) data.top_replies = pruneRawReplies(data.top_replies)
+    if (data.top && data.top.upper) {
+      if (Array.isArray(data.top.upper.replies)) {
+        data.top.upper.replies = pruneRawReplies(data.top.upper.replies)
+      }
+      if (!hasRawPics(data.top.upper)) delete data.top.upper
+    }
+    if (data.root) {
+      if (Array.isArray(data.root.replies)) data.root.replies = pruneRawReplies(data.root.replies)
+      if (!hasRawPics(data.root)) data.root = null
+    }
+  },
+)
 
 function applyCommentFilter() {
   if (s.on) {
