@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        主题助手
 // @id          theme-import
-// @version     4.27
-// @versionCode 427
+// @version     4.28
+// @versionCode 428
 // @description 作用：导出全部或单个已安装主题包并分享，不再提供插件内导入。权限：app 读取已安装主题并导出主题文件；files 读写、分享导出的文件。风险：仅读取并导出主题，不修改/删除主题、不导入、不联网、不读剪贴板、不导出 Cookie、不上传数据。导入请走 App 自带渠道批量导入压缩包。
 // @author      诺兰Nolan
 // @icon        paintpalette.fill pink
 // @permission  app, files
-// @changelog   4.27 兼容不同方式读取导出的主题文件
+// @changelog   4.28 打包导出改为生成 zip（内含各主题 .lilitheme）
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -78,36 +78,100 @@ async function exportTheme(t) {
 }
 
 
-async function decodeThemeContent(info) {
+async function readThemeBytes(info) {
   const p = info.path
   let last = 'null'
-  try {
-    const t = await lilite.files.read(p, 'text')
-    if (typeof t === 'string' && t.length) return t
-    last = 'text:' + Object.prototype.toString.call(t) + '(' + (t && t.length || 0) + ')'
-  } catch (e) { last = 'text错误:' + errText(e) }
-  try {
-    const b = await lilite.files.read(p, 'bytes')
-    if (b instanceof ArrayBuffer) return new TextDecoder().decode(new Uint8Array(b))
-    if (b && b.buffer instanceof ArrayBuffer) return new TextDecoder().decode(new Uint8Array(b.buffer, b.byteOffset || 0, b.byteLength))
-    if (b && typeof b.text === 'function') return await b.text()
-    last = 'bytes:' + Object.prototype.toString.call(b)
-  } catch (e) { last = 'bytes错误:' + errText(e) }
-  try {
-    const j = await lilite.files.read(p, 'json')
-    if (j != null) return JSON.stringify(j)
-    last = 'json:null'
-  } catch (e) { last = 'json错误:' + errText(e) }
+  for (const mode of ['bytes', 'blob']) {
+    try {
+      const b = await lilite.files.read(p, mode)
+      if (b instanceof ArrayBuffer) return new Uint8Array(b)
+      if (b && b.buffer instanceof ArrayBuffer) return new Uint8Array(b.buffer, b.byteOffset || 0, b.byteLength)
+      if (b && typeof b.arrayBuffer === 'function') return new Uint8Array(await b.arrayBuffer())
+      last = mode + ':' + Object.prototype.toString.call(b)
+    } catch (e) { last = mode + '错误:' + errText(e) }
+  }
   try {
     if (info.url) {
-      const f = await lilite.download(info.url, { to: 'files', name: info.name || 'theme_tmp.json' })
+      const f = await lilite.download(info.url, { to: 'files', name: 'theme_tmp.lilitheme' })
       if (f && f.path) {
-        const t = await lilite.files.read(f.path, 'text')
-        if (typeof t === 'string' && t.length) return t
+        const b = await lilite.files.read(f.path, 'bytes')
+        if (b instanceof ArrayBuffer) return new Uint8Array(b)
+        if (b && b.buffer instanceof ArrayBuffer) return new Uint8Array(b.buffer, b.byteOffset || 0, b.byteLength)
       }
     }
   } catch (e) { last += ' 下载错误:' + errText(e) }
   throw new Error('读取主题文件失败 ' + p + ' ' + last)
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256)
+  for (let n = 0; n < 256; n++) {
+    let c = n
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1)
+    t[n] = c >>> 0
+  }
+  return t
+})()
+
+function crc32(u8) {
+  let c = 0xFFFFFFFF
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8)
+  return (c ^ 0xFFFFFFFF) >>> 0
+}
+
+function safeZipName(name, used) {
+  let n = String(name || 'theme').replace(/[\\/:*?"<>|]/g, ch => ({'\\':'＼','/':'／',':':'：','*':'＊','?':'？','"':'＂','<':'＜','>':'＞','|':'｜'}[ch] || '_')).trim() || 'theme'
+  let base = n.replace(/\.lilitheme$/i, '')
+  let out = base + '.lilitheme'
+  let k = 2
+  while (used.has(out)) { out = base + '_' + k + '.lilitheme'; k++ }
+  used.add(out)
+  return out
+}
+
+function buildZip(files) {
+  const enc = new TextEncoder()
+  const parts = []
+  const central = []
+  let offset = 0
+  const now = new Date()
+  const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() / 2) & 31)
+  const dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31)
+  const u16 = (v) => [v & 255, (v >>> 8) & 255]
+  const u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name)
+    const data = f.data
+    const crc = crc32(data)
+    const local = new Uint8Array([
+      ...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dosTime), ...u16(dosDate),
+      ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameBytes.length), ...u16(0),
+    ])
+    parts.push(local, nameBytes, data)
+    central.push({ nameBytes, data, crc, offset })
+    offset += 30 + nameBytes.length + data.length
+  }
+  const cdParts = []
+  let cdSize = 0
+  for (const c of central) {
+    const h = new Uint8Array([
+      ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(dosTime), ...u16(dosDate),
+      ...u32(c.crc), ...u32(c.data.length), ...u32(c.data.length), ...u16(c.nameBytes.length), ...u16(0),
+      ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(c.offset),
+    ])
+    cdParts.push(h, c.nameBytes)
+    cdSize += 46 + c.nameBytes.length
+  }
+  const eocd = new Uint8Array([
+    ...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(central.length), ...u16(central.length),
+    ...u32(cdSize), ...u32(offset), ...u16(0),
+  ])
+  const all = [...parts, ...cdParts, eocd]
+  const total = all.reduce((n, a) => n + a.length, 0)
+  const out = new Uint8Array(total)
+  let pos = 0
+  for (const a of all) { out.set(a, pos); pos += a.length }
+  return out
 }
 
 async function exportAllThemes() {
@@ -132,8 +196,9 @@ async function exportAllThemes() {
     const d = new Date()
     const p2 = n => String(n).padStart(2, '0')
     const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`
-    const fileName = `主题合集_${stamp}.json`
+    const fileName = `主题合集_${stamp}.zip`
     const entries = []
+    const usedNames = new Set()
     let fail = 0
     let firstErr = ''
     for (let i = 0; i < list.length; i++) {
@@ -146,13 +211,10 @@ async function exportAllThemes() {
         const info = await lilite.app.themes.export(t.id)
         if (!info || !info.path) throw new Error('导出接口未返回文件路径')
         tmp = info.path
-        const content = await decodeThemeContent(info)
+        const bytes = await readThemeBytes(info)
         entries.push({
-          id: t.id || '',
-          name: t.name || '',
-          accent: t.accent || '',
-          fileName: info.name || '',
-          content,
+          name: safeZipName(t.name || t.id, usedNames),
+          data: bytes,
         })
       } catch (e) {
         fail++
@@ -171,14 +233,8 @@ async function exportAllThemes() {
       lilite.toast('导出失败：' + (firstErr || '没有导出任何主题'))
       return
     }
-    const data = JSON.stringify({
-      format: 'lilite-theme-bundle',
-      version: 1,
-      exportedAt: d.getTime(),
-      count: entries.length,
-      themes: entries,
-    })
-    await lilite.files.write(fileName, data)
+    const zipBytes = buildZip(entries)
+    await lilite.files.write(fileName, zipBytes)
     progress = { done: list.length, total: list.length, label: '导出完成' }
     finishExport()
     lilite.toast(fail ? `已导出 ${entries.length} 个主题（${fail} 个失败）` : `已导出 ${entries.length} 个主题`)
