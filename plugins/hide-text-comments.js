@@ -1,13 +1,13 @@
 // ==LiLite==
 // @name        只看图评
 // @id          hide-text-comments
-// @version     1.16
-// @versionCode 116
+// @version     1.17
+// @versionCode 117
 // @description 作用：播放页「更多」一键开关，评论区只显示带图评论；视频评论区与动态详情页顶部固定显示只看图评入口和开启/关闭状态提示。权限：comments 隐藏纯文字评论；player 注册播放页开关按钮；ui 在评论区顶部插入提示条。风险：仅影响本机显示，切换后需刷新评论生效，不删除、不发评论、不联网、不上传数据。
 // @author      诺兰Nolan
 // @icon        text.bubble pink
 // @permission  comments, player, ui
-// @changelog   1.16 动态详情页也显示只看图评入口
+// @changelog   1.17 无图片评论时隐藏顶部入口，避免与原生提示重复
 // @source      https://raw.githubusercontent.com/Nolan-0911/lilite-plugins/main/plugins.json
 // ==/LiLite==
 
@@ -25,13 +25,50 @@ const hasPics = c => {
 let commentMap = null
 let playerBtn = null
 let commentBars = []
+let commentsKnown = false
+let hasPicComment = false
+let batchHasPics = false
+let batchCount = 0
+let batchTimer = null
+
+function resetCommentState() {
+  commentsKnown = false
+  hasPicComment = false
+  batchHasPics = false
+  batchCount = 0
+  if (batchTimer) { clearTimeout(batchTimer); batchTimer = null }
+}
+
+function commitCommentBatch() {
+  batchTimer = null
+  if (!batchCount) return
+  commentsKnown = true
+  if (batchHasPics) hasPicComment = true
+  batchHasPics = false
+  batchCount = 0
+  refreshUI()
+}
+
+function noteComment(hasPic) {
+  batchCount++
+  if (hasPic) batchHasPics = true
+  if (batchTimer) clearTimeout(batchTimer)
+  batchTimer = setTimeout(commitCommentBatch, 80)
+}
+
+lilite.app.on('page', () => {
+  resetCommentState()
+  refreshUI()
+})
 
 function applyCommentFilter() {
   if (s.on) {
     if (!commentMap) {
       commentMap = lilite.comments.map(c => {
         if (!s.on) return
-        if (!hasPics(c)) return false
+        const pic = hasPics(c)
+        noteComment(pic)
+        if (!pic) return false
       })
     }
   } else if (commentMap) {
@@ -49,6 +86,7 @@ function refreshUI() {
 
 function setFilter(on, toastText) {
   s.on = !!on
+  resetCommentState()
   applyCommentFilter()
   refreshUI()
   if (toastText) {
@@ -99,6 +137,8 @@ playerBtn = lilite.player.button('只看图评', () => {
 // 固定入口：开启时提示可恢复全部评论，未开启时也可一键开启
 function renderCommentBar() {
   if (s.on) {
+    // 当前评论区没有带图评论时，App 自己会显示「评论被插件隐藏 显示」，这里不再重复展示
+    if (commentsKnown && !hasPicComment) return []
     return [{
       title: '只看图评',
       subtitle: '已开启，仅显示带图评论（刷新后生效）',
